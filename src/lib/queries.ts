@@ -63,7 +63,7 @@ async function listListingsUncached(opts: ListingQueryOptions) {
       break;
     case 'latest':
     default:
-      orderBy = { createdAt: 'desc' };
+      orderBy = [{ createdAt: 'desc' }, { id: 'desc' }];
       break;
   }
 

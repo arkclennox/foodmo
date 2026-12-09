@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { siteUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { ListingCard } from '@/components/ListingCard';
 import { ArticleCard } from '@/components/ArticleCard';
@@ -12,6 +14,10 @@ import {
   getHomepagePopularCategories,
   getHomepagePopularCities,
 } from '@/lib/queries';
+
+export const metadata: Metadata = {
+  alternates: { canonical: siteUrl('/') },
+};
 
 export const revalidate = 3600; // 1 jam; listing/artikel baru juga memicu revalidate on-demand
 

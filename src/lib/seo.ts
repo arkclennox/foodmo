@@ -26,7 +26,7 @@ export function buildMetadata(input: {
     title: input.title,
     description,
     alternates: { canonical: url },
-    robots: input.noindex ? { index: false, follow: false } : undefined,
+    robots: input.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       title: input.title,
       description,

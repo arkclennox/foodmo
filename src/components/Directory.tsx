@@ -5,17 +5,21 @@ import type { ListingCardData } from './ListingCard';
 import type { DirectoryState } from '@/lib/listing-index';
 
 /**
- * Server wrapper: the static HTML contains the first page (Suspense fallback),
+ * Server wrapper: the static HTML contains one page of the unfiltered list
+ * (Suspense fallback),
  * then DirectoryView takes over in the browser and applies the query string.
  */
 export function Directory({
   options,
   initial,
   pageSize,
+  initialPage = 1,
 }: {
   options: DirectoryOptions;
   initial: { items: ListingCardData[]; total: number; totalPages: number };
   pageSize: number;
+  /** Page number of `initial` (2+ on /<base>/halaman/<n>). */
+  initialPage?: number;
 }) {
   const defaultState: DirectoryState = {
     search: '',
@@ -27,9 +31,9 @@ export function Directory({
   };
   return (
     <Suspense
-      fallback={<DirectoryLayout options={options} state={defaultState} page={1} {...initial} />}
+      fallback={<DirectoryLayout options={options} state={defaultState} page={initialPage} {...initial} />}
     >
-      <DirectoryView options={options} initial={initial} pageSize={pageSize} />
+      <DirectoryView options={options} initial={initial} pageSize={pageSize} initialPage={initialPage} />
     </Suspense>
   );
 }

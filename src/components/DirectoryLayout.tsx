@@ -26,9 +26,11 @@ export function directoryHref(opts: DirectoryOptions, state: DirectoryState, pag
     if (k === 'sort' && v === 'latest') return;
     qs.set(k, String(v));
   });
+  // Unfiltered pages are prebuilt at /<base>/halaman/<n> so crawlers can follow
+  // them; filtered views stay client-side behind the query string.
+  if (!qs.toString()) return page > 1 ? `${opts.basePath}/halaman/${page}` : opts.basePath;
   if (page > 1) qs.set('page', String(page));
-  const s = qs.toString();
-  return s ? `${opts.basePath}?${s}` : opts.basePath;
+  return `${opts.basePath}?${qs.toString()}`;
 }
 
 /** Pure markup shared by the server-rendered first page and the client view. */

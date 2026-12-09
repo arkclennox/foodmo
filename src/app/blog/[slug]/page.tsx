@@ -36,7 +36,8 @@ export async function generateMetadata({
   const article = await findArticleBySlug(slug);
   if (!article) return buildMetadata({ title: 'Artikel tidak ditemukan' });
   return buildMetadata({
-    title: article.metaTitle || article.title,
+    // Some imported meta titles end in "| Foodmo"; the layout template adds the brand.
+    title: (article.metaTitle || article.title).replace(/\s*[|·–—-]\s*foodmo\s*$/i, ''),
     description:
       article.metaDescription ||
       article.excerpt ||
