@@ -27,10 +27,12 @@ export function DirectoryView({
   options,
   initial,
   pageSize,
+  initialPage = 1,
 }: {
   options: DirectoryOptions;
   initial: { items: ListingCardData[]; total: number; totalPages: number };
   pageSize: number;
+  initialPage?: number;
 }) {
   const sp = useSearchParams();
   const state: DirectoryState = {
@@ -41,10 +43,17 @@ export function DirectoryView({
     facility: sp.get('facility') ?? '',
     sort: sp.get('sort') || 'latest',
   };
+  // On /<base>/halaman/<n> the path sets the page; a query string (filters or
+  // ?page=) starts from its own page 1.
   const rawPage = Number(sp.get('page'));
-  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const page =
+    Number.isFinite(rawPage) && rawPage >= 1
+      ? Math.floor(rawPage)
+      : sp.toString()
+        ? 1
+        : initialPage;
   const isDefault =
-    page === 1 &&
+    page === initialPage &&
     state.sort === 'latest' &&
     !state.search &&
     !state.price &&
@@ -73,7 +82,7 @@ export function DirectoryView({
   );
 
   if (isDefault) {
-    return <DirectoryLayout options={options} state={state} page={1} {...initial} />;
+    return <DirectoryLayout options={options} state={state} page={initialPage} {...initial} />;
   }
   if (failed) {
     return (

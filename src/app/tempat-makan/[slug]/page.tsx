@@ -58,8 +58,15 @@ export async function generateMetadata({
   const thin =
     (listing.description?.trim().length ?? 0) <
     THIN_CONTENT_THRESHOLDS.listingDescriptionChars;
+  // "Bakso Ayu Banjarmasin: Alamat & Jam Buka" — what people search for a
+  // place; the city is left out when the name already contains it.
+  const cityName = listing.city?.name;
+  const where =
+    cityName && !listing.name.toLowerCase().includes(cityName.toLowerCase()) ? ` ${cityName}` : '';
+  const hours = parseJsonObject<Record<string, string>>(listing.openingHours);
+  const hasHours = !!hours && Object.keys(hours).length > 0;
   return buildMetadata({
-    title: listing.metaTitle || `${listing.name}${listing.city ? ` — ${listing.city.name}` : ''}`,
+    title: listing.metaTitle || `${listing.name}${where}: Alamat${hasHours ? ' & Jam Buka' : ''}`,
     description:
       listing.metaDescription ||
       listing.shortDescription ||
