@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { ApiKeysManager } from '@/components/admin/ApiKeysManager';
+import { AgentGuidePanel } from '@/components/admin/AgentGuidePanel';
 import { parseJsonArray } from '@/lib/json-fields';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export default async function AdminApiKeysPage() {
           createdAt: k.createdAt.toISOString(),
         }))}
       />
+      <AgentGuidePanel />
     </div>
   );
 }
