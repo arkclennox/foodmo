@@ -42,14 +42,36 @@ x-api-key: dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ---
 
-## 4. Base URL
+## 4. Base URL & Remote MCP Server
 
 | Environment | URL |
 |-------------|-----|
-| Agent di VPS (server `foodmo-api` via pm2) | `http://127.0.0.1:3000` |
+| **Production API (Cloudflare Worker — 24/7, global)** | `https://api.foodmo.id` |
+| **Remote MCP Server (Streamable HTTP JSON-RPC 2.0)** | `https://api.foodmo.id/mcp` |
+| Agent lokal di VPS (`foodmo-api.service`) | `http://127.0.0.1:3000` |
 | Development (komputer owner) | `http://localhost:3000` |
 
-> **Penting**: `https://www.foodmo.id` adalah situs **statis** — tidak ada API di sana. Semua request API dikirim ke server Next.js yang berjalan di VPS (lihat `deploy/vps/`). Data langsung masuk ke database production, tetapi **baru tampil di foodmo.id setelah owner menjalankan `npm run deploy:static`**.
+### Konfigurasi MCP Client (Claude Desktop / Cursor / Antigravity / Hermes / OpenCode)
+
+```json
+{
+  "mcpServers": {
+    "foodmo": {
+      "url": "https://api.foodmo.id/mcp",
+      "headers": {
+        "x-api-key": "dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  }
+}
+```
+
+Tools MCP yang tersedia (11 tools): `list_cities`, `list_categories`, `search_listings`, `get_listing`, `create_listing`, `update_listing`, `list_articles`, `get_article`, `create_article`, `update_article`, `upload_image`.
+
+### Auto-upload Gambar ke Cloudflare R2 (`img.foodmo.id`)
+Saat memanggil `https://api.foodmo.id` (baik REST maupun MCP), setiap URL gambar eksternal pada `featuredImageUrl`, `featured_image_url`, atau `galleryImages` otomatis diambil oleh Worker dan disimpan ke bucket R2 `foodmo-images` dengan URL permanen `https://img.foodmo.id/...`. Anda juga bisa mengunggah gambar langsung lewat `POST /api/external/upload` atau tool MCP `upload_image`.
+
+> **Catatan**: `https://www.foodmo.id` adalah situs **statis** — data yang masuk lewat `https://api.foodmo.id` langsung tersimpan di Cloudflare D1 (`foodmo-db`), dan tampil di situs publik setelah `npm run deploy:static` dijalankan.
 
 ### Mencari `cityId` dan `categoryId`
 

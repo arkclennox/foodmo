@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "foodmo-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-15",
+  "routes": [
+    { "pattern": "api.foodmo.id", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "vars": {
+    "R2_PUBLIC_URL": "https://img.foodmo.id"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "foodmo-db",
+      "database_id": "d64c70a1-a754-4952-be68-0119b66ae087"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "foodmo-images"
+    }
+  ]
+}
