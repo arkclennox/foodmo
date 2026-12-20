@@ -10,6 +10,7 @@ export async function GET() {
   const body = indexXml([
     { loc: `${origin}/sitemap-static.xml`, lastmod: now },
     { loc: `${origin}/sitemap-cities.xml`, lastmod: now },
+    { loc: `${origin}/sitemap-city-categories.xml`, lastmod: now },
     { loc: `${origin}/sitemap-categories.xml`, lastmod: now },
     { loc: `${origin}/sitemap-listings.xml`, lastmod: now },
     { loc: `${origin}/sitemap-articles.xml`, lastmod: now },

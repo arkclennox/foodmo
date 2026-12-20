@@ -368,3 +368,70 @@ export const getHomepagePopularCities = unstable_cache(
   ['homepage-popular-cities'],
   { revalidate: HOUR, tags: ['cities', 'listings', 'listings-list'] }
 );
+
+export type CityCategoryPair = {
+  cityId: string;
+  citySlug: string;
+  cityName: string;
+  categoryId: string;
+  categorySlug: string;
+  categoryName: string;
+  count: number;
+};
+
+export const listCityCategoryPairs = unstable_cache(
+  async (minListings = 3): Promise<CityCategoryPair[]> => {
+    const [grouped, cities, categories] = await Promise.all([
+      prisma.listing.groupBy({
+        by: ['cityId', 'categoryId'],
+        where: {
+          status: 'published',
+          cityId: { not: null },
+          categoryId: { not: null },
+        },
+        _count: { _all: true },
+      }),
+      prisma.city.findMany({ select: { id: true, slug: true, name: true } }),
+      prisma.category.findMany({
+        where: { type: 'listing' },
+        select: { id: true, slug: true, name: true },
+      }),
+    ]);
+
+    const cityById = new Map(cities.map((c) => [c.id, c]));
+    const catById = new Map(categories.map((c) => [c.id, c]));
+
+    const pairs: CityCategoryPair[] = [];
+    for (const g of grouped) {
+      if (!g.cityId || !g.categoryId || g._count._all < minListings) continue;
+      const city = cityById.get(g.cityId);
+      const cat = catById.get(g.categoryId);
+      if (!city || !cat || cat.slug === 'halaman') continue;
+      pairs.push({
+        cityId: city.id,
+        citySlug: city.slug,
+        cityName: city.name,
+        categoryId: cat.id,
+        categorySlug: cat.slug,
+        categoryName: cat.name,
+        count: g._count._all,
+      });
+    }
+    return pairs.sort((a, b) => b.count - a.count);
+  },
+  ['city-category-pairs'],
+  { revalidate: HOUR, tags: ['listings', 'listings-list', 'cities', 'categories'] },
+);
+
+export async function listCityPopularCategories(cityId: string, limit = 12) {
+  const pairs = await listCityCategoryPairs(3);
+  return pairs
+    .filter((p) => p.cityId === cityId)
+    .slice(0, limit)
+    .map((p) => ({
+      id: p.categoryId,
+      slug: p.categorySlug,
+      name: p.categoryName,
+      count: p.count,
+    }));
+}

@@ -19,6 +19,7 @@ export const THIN_CONTENT_THRESHOLDS = {
   listingDescriptionChars: 100,
   cityMinListings: 3,
   categoryMinListings: 3,
+  cityCategoryMinListings: 3,
 };
 
 export const FACILITY_OPTIONS = [

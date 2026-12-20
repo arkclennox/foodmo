@@ -70,11 +70,11 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
         items={[
           { label: 'Beranda', href: '/' },
           { label: 'Kategori', href: '/kategori' },
-          { label: category.name },
+          { label: titleCase(category.name) },
         ]}
       />
       <header className="mb-6">
-        <h1 className="text-3xl font-semibold text-black">Kategori: {category.name}</h1>
+        <h1 className="text-3xl font-semibold text-black">Kategori: {titleCase(category.name)}</h1>
         {category.description && (
           <p className="mt-2 max-w-3xl text-black/70">{category.description}</p>
         )}

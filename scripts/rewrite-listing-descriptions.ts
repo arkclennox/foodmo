@@ -16,13 +16,17 @@
  * Without --all, only listings that match templated/scraped patterns are
  * rewritten. With --all, every published listing is regenerated.
  */
-import { PrismaClient } from '@prisma/client';
+import { config } from 'dotenv';
+config({ path: '.env.local' });
+config();
+
+import { createPrismaClient } from '../src/lib/db';
 import {
   classifyFacilities,
   type ClassifiedFacilities,
 } from '../src/lib/facilities';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 type RawListing = Awaited<ReturnType<typeof loadListings>>[number];
 
@@ -68,13 +72,44 @@ function indonesianList(items: string[]): string {
   return `${lc.slice(0, -1).join(', ')}, dan ${lc.at(-1)}`;
 }
 
+function extractDistrict(address: string | null | undefined): string | null {
+  if (!address) return null;
+  const m = address.match(/\bKec(?:amatan)?\.?\s+([^,]+)/i);
+  return m ? m[1].trim() : null;
+}
+
+function summarizeHours(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const vals = Object.values(parsed).map(String).filter(Boolean);
+    if (vals.length === 0) return null;
+    const uniq = Array.from(new Set(vals));
+    return uniq.length === 1 ? `setiap hari pukul ${uniq[0]}` : vals[0];
+  } catch {
+    return null;
+  }
+}
+
 function generateDescription(l: RawListing): string {
   const seed = hash(l.slug);
   const raw = parseJsonArray(l.facilities);
   const fac: ClassifiedFacilities = classifyFacilities(raw);
+  const menu = parseJsonArray(l.menuHighlights);
+  const hours = summarizeHours(l.openingHours);
   const province = l.city?.province?.trim();
+  const cityName = l.city?.name?.trim();
+  const district = extractDistrict(l.address);
   const categoryName = l.category?.name?.trim();
+  const catLower = categoryName ? categoryName.toLowerCase() : 'tempat makan';
   const addr = shortAddress(l.address);
+  const area =
+    district && cityName && !district.toLowerCase().includes(cityName.toLowerCase())
+      ? `Kecamatan ${district}, ${cityName}`
+      : cityName || province || 'Indonesia';
+  const priceKey = (l.priceRange || '').toLowerCase();
+  const priceText = PRICE_PHRASE[priceKey];
 
   const channels: string[] = [];
   if (l.phone) channels.push('telepon');
@@ -84,37 +119,26 @@ function generateDescription(l: RawListing): string {
   if (l.instagramUrl) channels.push('Instagram');
   if (l.googleMapsUrl) channels.push('Google Maps');
 
-  // --- Paragraph 1: factual location & category
-  const openings: ((n: string) => string)[] = [
-    (n) =>
-      `${n} merupakan tempat usaha kuliner yang beralamat di ${addr || l.city?.name || 'Indonesia'}${
-        province ? `, ${province}` : ''
-      }.`,
-    (n) =>
-      `Beralamat di ${addr || l.city?.name || 'Indonesia'}${
-        province ? ` (${province})` : ''
-      }, ${n} merupakan salah satu entri direktori kuliner di area tersebut.`,
-    (n) =>
-      `${n} berlokasi di ${addr || l.city?.name || 'Indonesia'}${
-        province ? `, ${province}` : ''
-      } dan terdaftar sebagai tempat kuliner pada direktori ini.`,
-    (n) =>
-      `Pada area ${addr || l.city?.name || 'Indonesia'}${
-        province ? `, ${province}` : ''
-      }, terdapat ${n} yang menjadi salah satu entri tempat makan.`,
+  // --- Paragraph 1: lead with concrete local facts (category, district/city, address, menu/hours/price)
+  const openings: string[] = [
+    `${l.name} adalah ${catLower} di ${area} yang beralamat di ${addr || area}.`,
+    `Terletak di ${addr || area}, ${l.name} melayani pengunjung yang mencari ${catLower} di kawasan ${area}.`,
+    `${l.name} menempati lokasi di ${addr || area}${cityName && !addr.toLowerCase().includes(cityName.toLowerCase()) ? `, ${cityName}` : ''}, dengan fokus sajian ${catLower}.`,
+    `Di kawasan ${area}, ${l.name} dapat ditemukan di ${addr || area} sebagai pilihan ${catLower}.`,
+    `Berada di ${addr || area}, ${l.name} beroperasi di kategori ${catLower} untuk area ${area}.`,
   ];
-  const introLine = pickOne(openings, seed)(l.name);
-  const catLine = categoryName
-    ? ' ' +
-      pickOne(
-        [
-          `Kategori yang ditetapkan untuk tempat ini adalah ${categoryName}.`,
-          `Tempat ini dikategorikan sebagai ${categoryName}.`,
-          `Berdasarkan jenis sajiannya, tempat ini masuk ke kategori ${categoryName}.`,
-        ],
-        seed + 1,
-      )
-    : '';
+  const factParts: string[] = [pickOne(openings, seed)];
+  if (menu.length > 0) {
+    factParts.push(`Menu yang dicatat meliputi ${indonesianList(menu.slice(0, 5))}.`);
+  }
+  if (hours) {
+    factParts.push(`Jam operasional tercatat ${hours}.`);
+  }
+  if (priceText) {
+    factParts.push(`Kisaran harganya masuk ${priceText}.`);
+  }
+  const introLine = factParts.join(' ');
+  const catLine = '';
 
   // --- Paragraph 2: facilities, service, atmosphere (only what's verifiable)
   const facSentences: string[] = [];
@@ -211,18 +235,6 @@ function generateDescription(l: RawListing): string {
     const list = indonesianList(fac.accessibility);
     tailSentences.push(`Catatan aksesibilitas: ${list}.`);
   }
-  const priceKey = (l.priceRange || '').toLowerCase();
-  if (PRICE_PHRASE[priceKey]) {
-    tailSentences.push(
-      pickOne(
-        [
-          `Kisaran harga ditandai pada ${PRICE_PHRASE[priceKey]}.`,
-          `Tempat ini berada pada ${PRICE_PHRASE[priceKey]} berdasarkan kategorisasi direktori.`,
-        ],
-        seed + 9,
-      ),
-    );
-  }
   if (l.rating != null && Number(l.rating) > 0) {
     const r = Number(l.rating).toFixed(1);
     tailSentences.push(
@@ -276,6 +288,8 @@ async function loadListings(opts: { all: boolean; limit?: number }) {
       name: true,
       address: true,
       facilities: true,
+      menuHighlights: true,
+      openingHours: true,
       priceRange: true,
       rating: true,
       phone: true,
