@@ -22,6 +22,7 @@ import {
   uploadImage,
 } from './handlers.js';
 import { handleMcpRequest } from './mcp.js';
+import { resolveDb } from './db.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -49,10 +50,12 @@ async function readJson(request) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, rawEnv) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
+
+    const env = { ...rawEnv, DB: resolveDb(rawEnv) };
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
