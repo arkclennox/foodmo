@@ -4,7 +4,16 @@ import { useState } from 'react';
 
 type TabKey = 'mcp' | 'rest' | 'prompt-listing' | 'prompt-seo' | 'prompt-research';
 
-const MCP_CONFIG = `{
+const MCP_INSTALL_PROMPT = `Tolong install dan konfigurasi remote MCP server Foodmo berikut ke konfigurasi MCP kamu:
+
+- Nama server: foodmo
+- Tipe / Transport: Streamable HTTP (remote MCP)
+- URL: https://api.foodmo.id/mcp
+- Header autentikasi:
+  x-api-key: dk_GANTI_DENGAN_API_KEY_ANDA
+
+Konfigurasi JSON standar (untuk Claude Desktop / Cursor / Antigravity / Hermes / OpenCode):
+{
   "mcpServers": {
     "foodmo": {
       "url": "https://api.foodmo.id/mcp",
@@ -13,7 +22,10 @@ const MCP_CONFIG = `{
       }
     }
   }
-}`;
+}
+
+Setelah terpasang, verifikasi koneksi dengan memanggil tool list_categories(type="article") atau list_cities(search="jakarta") dan laporkan hasilnya.
+Catatan: semua URL gambar eksternal yang dikirim ke create_listing / update_listing / create_article / update_article otomatis di-upload ke Cloudflare R2 (https://img.foodmo.id/...).`;
 
 const REST_EXAMPLES = `# Base URL: https://api.foodmo.id (24/7 global, Cloudflare Worker -> D1 + R2)
 # Gambar eksternal pada featuredImageUrl / galleryImages otomatis di-upload ke R2 (img.foodmo.id)
@@ -109,11 +121,11 @@ Tugasmu mendeteksi sinyal kuliner yang nyata & terverifikasi di seluruh Indonesi
 const TABS: Array<{ key: TabKey; label: string; title: string; subtitle: string; content: string }> = [
   {
     key: 'mcp',
-    label: 'MCP Server',
-    title: 'Remote MCP Server (https://api.foodmo.id/mcp)',
+    label: 'Prompt Install MCP',
+    title: 'Prompt Install Remote MCP Server (https://api.foodmo.id/mcp)',
     subtitle:
-      'Tempel konfigurasi ini di Claude Desktop, Cursor, Antigravity, Hermes, atau OpenCode. Menyediakan 11 tools (list_cities, list_categories, search_listings, get_listing, create_listing, update_listing, list_articles, get_article, create_article, update_article, upload_image) dengan auto-upload gambar ke R2 (img.foodmo.id).',
-    content: MCP_CONFIG,
+      'Tinggal ganti dk_GANTI_DENGAN_API_KEY_ANDA lalu tempel ke AI agent mana pun (Hermes, Claude Code, Cursor, Antigravity, OpenCode) agar langsung memasang & mengetes MCP Foodmo (11 tools + auto-upload R2).',
+    content: MCP_INSTALL_PROMPT,
   },
   {
     key: 'rest',
