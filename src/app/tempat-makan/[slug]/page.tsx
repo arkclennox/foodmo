@@ -37,6 +37,7 @@ export const revalidate = 604800; // 7 hari; edit dari admin/API langsung di-rev
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
+  if (process.env.SKIP_PUBLIC_SSG === '1') return [];
   const items = await prisma.listing.findMany({
     where: { status: 'published' },
     select: { slug: true },

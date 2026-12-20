@@ -12,6 +12,7 @@ type Params = { slug: string; page: string };
 // Page 2..N of the unfiltered list as real URLs (/kota/<slug>/halaman/2), so
 // crawlers can reach every listing. Page 1 is /kota/<slug> itself.
 export async function generateStaticParams(): Promise<Params[]> {
+  if (process.env.SKIP_PUBLIC_SSG === '1') return [];
   const rows = await prisma.city.findMany({
     select: {
       slug: true,

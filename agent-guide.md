@@ -46,8 +46,22 @@ x-api-key: dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 | Environment | URL |
 |-------------|-----|
-| Development | `http://localhost:3000` |
-| Production | `https://foodmo.id` |
+| Agent di VPS (server `foodmo-api` via pm2) | `http://127.0.0.1:3000` |
+| Development (komputer owner) | `http://localhost:3000` |
+
+> **Penting**: `https://www.foodmo.id` adalah situs **statis** — tidak ada API di sana. Semua request API dikirim ke server Next.js yang berjalan di VPS (lihat `deploy/vps/`). Data langsung masuk ke database production, tetapi **baru tampil di foodmo.id setelah owner menjalankan `npm run deploy:static`**.
+
+### Mencari `cityId` dan `categoryId`
+
+Endpoint listing memakai **ID** kota/kategori (bukan slug). Ambil daftarnya dulu:
+
+```
+GET /api/cities                    → [{ id, name, slug, ... }]
+GET /api/categories?type=listing   → kategori listing
+GET /api/categories?type=article   → kategori artikel (artikel boleh pakai category_slug)
+```
+
+Sebelum membuat listing, cek duplikat dengan `GET /api/listings?search=<nama>&city=<slug-kota>`. Server menolak (409) listing dengan nama sama di kota yang sama.
 
 ---
 
@@ -223,6 +237,9 @@ Membuat listing baru. Memerlukan permission `listings:create`.
 - `name` (string, wajib)
 - `description` (string, wajib)
 - `address` (string, wajib)
+- `cityId`, `categoryId` (string, opsional tapi sangat disarankan) - ID dari `/api/cities` dan `/api/categories?type=listing`
+- `slug`, `shortDescription`, `metaTitle`, `metaDescription` (string, opsional)
+- `openingHours` (string, opsional), `facilities`, `menuHighlights` (array of string, opsional)
 - `latitude` (number, opsional) - Contoh: -6.2088
 - `longitude` (number, opsional) - Contoh: 106.8456
 - `phone`, `whatsapp`, `websiteUrl`, `instagramUrl`, `shopeeFoodUrl`, `tiktokUrl`, `googleMapsUrl` (string, opsional)
@@ -265,7 +282,7 @@ Semua error menggunakan format:
 
 ### Membuat artikel:
 ```bash
-curl -X POST https://foodmo.id/api/external/articles \
+curl -X POST http://127.0.0.1:3000/api/external/articles \
   -H "Content-Type: application/json" \
   -H "x-api-key: dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
   -d '{
@@ -278,7 +295,7 @@ curl -X POST https://foodmo.id/api/external/articles \
 
 ### Membuat listing (dengan koordinat latitude/longitude):
 ```bash
-curl -X POST https://foodmo.id/api/external/listings \
+curl -X POST http://127.0.0.1:3000/api/external/listings \
   -H "Content-Type: application/json" \
   -H "x-api-key: dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
   -d '{
@@ -299,7 +316,7 @@ curl -X POST https://foodmo.id/api/external/listings \
 
 ### Update artikel:
 ```bash
-curl -X PATCH https://foodmo.id/api/external/articles/kuliner-terbaik-jakarta-selatan \
+curl -X PATCH http://127.0.0.1:3000/api/external/articles/kuliner-terbaik-jakarta-selatan \
   -H "Content-Type: application/json" \
   -H "x-api-key: dk_xxx..." \
   -d '{"status": "published", "meta_description": "Panduan kuliner Jakarta Selatan terlengkap."}'
@@ -307,7 +324,7 @@ curl -X PATCH https://foodmo.id/api/external/articles/kuliner-terbaik-jakarta-se
 
 ### Baca listing:
 ```bash
-curl "https://foodmo.id/api/listings?city=jakarta&sort=rating"
+curl "http://127.0.0.1:3000/api/listings?city=jakarta&sort=rating"
 ```
 
 ---
@@ -317,8 +334,10 @@ curl "https://foodmo.id/api/listings?city=jakarta&sort=rating"
 ```python
 import httpx
 
-BASE_URL = "https://foodmo.id"
-API_KEY = "dk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+import os
+
+BASE_URL = os.environ.get("FOODMO_API_URL", "http://127.0.0.1:3000")
+API_KEY = os.environ["FOODMO_API_KEY"]  # dk_...
 HEADERS = {
     "Content-Type": "application/json",
     "x-api-key": API_KEY,

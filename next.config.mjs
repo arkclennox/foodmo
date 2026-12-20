@@ -21,6 +21,7 @@ const nextConfig = {
   ...(isStaticExport
     ? {
         output: 'export',
+        distDir: 'out',
         generateBuildId: stableBuildId,
         // The listing index reads all ~5k listings while thousands of pages
         // render against the same DB pool; give it more than the 60 s default.

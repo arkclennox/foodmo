@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/db';
+import { prisma, findDuplicateListing } from '@/lib/db';
 import { apiSuccess, ERR } from '@/lib/api-response';
 import { authenticateApiKey } from '@/lib/api-key-guard';
 import { slugify } from '@/lib/slug';
@@ -47,13 +47,7 @@ export async function PATCH(
     const checkName = input.name ?? existing.name;
     const checkCity = input.cityId !== undefined ? input.cityId : existing.cityId;
     
-    const duplicate = await prisma.listing.findFirst({
-      where: {
-        id: { not: existing.id },
-        name: { equals: checkName, mode: 'insensitive' },
-        cityId: checkCity || null,
-      },
-    });
+    const duplicate = await findDuplicateListing(checkName, checkCity, existing.id);
     if (duplicate) return ERR.conflict(`Listing dengan nama "${checkName}" di kota tersebut sudah terdaftar`);
   }
 

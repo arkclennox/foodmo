@@ -1,5 +1,6 @@
 node_modules
 .next
+.next-static
 out
 .env
 .env.local
@@ -10,6 +11,8 @@ out
 # Prisma local SQLite
 prisma/dev.db
 prisma/dev.db-journal
+prisma/foodmo.db
+prisma/foodmo.db-*
 
 # Local dev tools
 .npm-cache/
