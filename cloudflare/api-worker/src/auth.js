@@ -26,7 +26,7 @@ export async function authenticateApiKey(request, env, requiredPermission) {
   if (!raw) {
     return { ok: false, status: 401, code: 'UNAUTHORIZED', message: 'Missing x-api-key (or Authorization: Bearer) header' };
   }
-  const secret = env.API_KEY_HASH_SECRET;
+  const secret = (env.API_KEY_HASH_SECRET || '').trim();
   if (!secret) {
     return { ok: false, status: 500, code: 'SERVER_ERROR', message: 'API_KEY_HASH_SECRET not configured on Worker' };
   }
