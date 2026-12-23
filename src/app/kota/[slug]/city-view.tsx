@@ -7,22 +7,11 @@ import { MapPinIcon, StarIcon } from '@/components/icons';
 import { prisma } from '@/lib/db';
 import { listCategories, listCityPopularCategories, listFacilities, listListings } from '@/lib/queries';
 import { DEFAULT_PAGE_SIZE, PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
-import { parseJsonObject } from '@/lib/json-fields';
+import { summarizeHours } from '@/lib/opening-hours';
 import { toCardData } from '@/lib/listing-index';
 import { buildMetadata, siteUrl } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import { titleCase } from '@/lib/text';
-
-function summarizeHours(raw: string | null): string | null {
-  const parsed = parseJsonObject<Record<string, string>>(raw);
-  if (!parsed) return null;
-  const values = Object.values(parsed).filter(Boolean);
-  if (values.length === 0) return null;
-  const unique = Array.from(new Set(values));
-  return unique.length === 1 ? `Setiap hari ${unique[0]}` : values[0];
-}
-
-
 
 export async function cityMetadata(slug: string, page = 1): Promise<Metadata> {
   const city = await prisma.city.findUnique({

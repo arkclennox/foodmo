@@ -41,6 +41,9 @@ try {
     env: { ...process.env, STATIC_EXPORT: '1' },
   });
   status = r.status ?? 1;
+  if (status === 0) {
+    status = spawnSync('node', ['scripts/prune-static.mjs', 'out'], { stdio: 'inherit' }).status ?? 1;
+  }
 } finally {
   restore();
 }

@@ -356,6 +356,13 @@ export async function updateListing(env, idOrSlug, input) {
       cityId: input.cityId ?? null,
       citySlug: input.citySlug ?? null,
     });
+    // A mistyped city must not silently clear or break the listing's city.
+    if (input.cityId || input.citySlug) {
+      const found =
+        updates.cityId &&
+        (await env.DB.prepare('SELECT id FROM "City" WHERE id = ? LIMIT 1').bind(updates.cityId).first());
+      if (!found) throw new ApiError(422, 'VALIDATION_ERROR', 'Kota tidak ditemukan');
+    }
   }
   if (input.latitude !== undefined) updates.latitude = input.latitude != null ? Number(input.latitude) : null;
   if (input.longitude !== undefined) updates.longitude = input.longitude != null ? Number(input.longitude) : null;

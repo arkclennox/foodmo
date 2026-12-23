@@ -18,8 +18,8 @@ import {
   WhatsappIcon,
 } from '@/components/icons';
 import { findListingBySlug, listRelatedListings } from '@/lib/queries';
-import { parseJsonObject } from '@/lib/json-fields';
 import { PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
+import { parseOpeningHours } from '@/lib/opening-hours';
 import { buildMetadata, siteUrl, cleanListingTitle } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import {
@@ -64,8 +64,7 @@ export async function generateMetadata({
   const cityName = listing.city?.name;
   const where =
     cityName && !listing.name.toLowerCase().includes(cityName.toLowerCase()) ? ` ${cityName}` : '';
-  const hours = parseJsonObject<Record<string, string>>(listing.openingHours);
-  const hasHours = !!hours && Object.keys(hours).length > 0;
+  const hasHours = parseOpeningHours(listing.openingHours).length > 0;
   // Some listings only state their hours in the description text.
   const showsHours = hasHours || /\b\d{1,2}[.:]\d{2}\b|\b24 jam\b/i.test(listing.description);
   return buildMetadata({
@@ -83,23 +82,6 @@ export async function generateMetadata({
   });
 }
 
-const DAY_LABELS: Record<string, string> = {
-  monday: 'Senin',
-  tuesday: 'Selasa',
-  wednesday: 'Rabu',
-  thursday: 'Kamis',
-  friday: 'Jumat',
-  saturday: 'Sabtu',
-  sunday: 'Minggu',
-  mon: 'Senin',
-  tue: 'Selasa',
-  wed: 'Rabu',
-  thu: 'Kamis',
-  fri: 'Jumat',
-  sat: 'Sabtu',
-  sun: 'Minggu',
-};
-
 export default async function ListingDetailPage({
   params,
 }: {
@@ -109,7 +91,7 @@ export default async function ListingDetailPage({
   const listing = await findListingBySlug(slug);
   if (!listing) notFound();
 
-  const openingHours = parseJsonObject<Record<string, string>>(listing.openingHours);
+  const openingHours = parseOpeningHours(listing.openingHours);
   const [related, relatedArticles, cityCategoryCount] = await Promise.all([
     listRelatedListings({
       categorySlug: listing.category?.slug,
@@ -399,15 +381,15 @@ export default async function ListingDetailPage({
             </div>
           </div>
 
-          {openingHours && Object.keys(openingHours).length > 0 && (
+          {openingHours.length > 0 && (
             <div className="card p-5">
               <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-black">
                 <ClockIcon className="h-5 w-5 text-navy" /> Jam buka
               </h2>
               <ul className="space-y-1.5 text-sm">
-                {Object.entries(openingHours).map(([day, hours]) => (
-                  <li key={day} className="flex justify-between gap-3">
-                    <span className="text-black/80">{DAY_LABELS[day] ?? day}</span>
+                {openingHours.map(({ label, hours }) => (
+                  <li key={label} className="flex justify-between gap-3">
+                    {label && <span className="text-black/80">{label}</span>}
                     <span className="text-black/60">{hours}</span>
                   </li>
                 ))}
