@@ -122,7 +122,13 @@ async function resolveCanonicalCityId(env, { cityId, citySlug } = {}) {
         ? await env.DB.prepare('SELECT id, slug FROM "City" WHERE slug = ? LIMIT 1').bind(cleanSlug).first()
         : null);
   }
-  if (!row) return cityId || null;
+  if (!row) {
+    // A mistyped city must not silently leave the listing without one.
+    if (cityId || citySlug) {
+      throw new ApiError(422, 'VALIDATION_ERROR', `Kota "${cityId || citySlug}" tidak ditemukan. Lihat daftar di /api/cities`);
+    }
+    return null;
+  }
 
   const targetSlug =
     CANONICAL_CITY_SLUG_ALIASES[row.slug] ||
@@ -356,13 +362,6 @@ export async function updateListing(env, idOrSlug, input) {
       cityId: input.cityId ?? null,
       citySlug: input.citySlug ?? null,
     });
-    // A mistyped city must not silently clear or break the listing's city.
-    if (input.cityId || input.citySlug) {
-      const found =
-        updates.cityId &&
-        (await env.DB.prepare('SELECT id FROM "City" WHERE id = ? LIMIT 1').bind(updates.cityId).first());
-      if (!found) throw new ApiError(422, 'VALIDATION_ERROR', 'Kota tidak ditemukan');
-    }
   }
   if (input.latitude !== undefined) updates.latitude = input.latitude != null ? Number(input.latitude) : null;
   if (input.longitude !== undefined) updates.longitude = input.longitude != null ? Number(input.longitude) : null;
