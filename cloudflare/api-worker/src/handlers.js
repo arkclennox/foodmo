@@ -141,6 +141,23 @@ async function resolveCanonicalCityId(env, { cityId, citySlug } = {}) {
   return canonical ? canonical.id : row.id;
 }
 
+async function resolveListingCategoryId(env, { categoryId, categorySlug } = {}) {
+  if (!categoryId && !categorySlug) return null;
+  const row = categoryId
+    ? await env.DB.prepare('SELECT id FROM "Category" WHERE id = ? LIMIT 1').bind(categoryId).first()
+    : await env.DB.prepare('SELECT id FROM "Category" WHERE slug = ? LIMIT 1')
+        .bind(String(categorySlug).trim().toLowerCase())
+        .first();
+  if (!row) {
+    throw new ApiError(
+      422,
+      'VALIDATION_ERROR',
+      `Kategori "${categoryId || categorySlug}" tidak ditemukan. Lihat daftar di /api/categories`,
+    );
+  }
+  return row.id;
+}
+
 export async function listCities(env, { search, limit } = {}) {
   const lim = Math.min(Math.max(Number(limit) || 1000, 1), 1000);
   if (search && search.trim()) {
@@ -258,13 +275,7 @@ export async function createListing(env, input) {
     cityId: input.cityId || null,
     citySlug: input.citySlug || null,
   });
-  let categoryId = input.categoryId || null;
-  if (!categoryId && input.categorySlug) {
-    const cat = await env.DB.prepare('SELECT id FROM "Category" WHERE slug = ? LIMIT 1')
-      .bind(input.categorySlug)
-      .first();
-    if (cat) categoryId = cat.id;
-  }
+  const categoryId = await resolveListingCategoryId(env, input);
 
   // Case-insensitive duplicate check in same city
   const dupName = cityId
@@ -362,6 +373,9 @@ export async function updateListing(env, idOrSlug, input) {
       cityId: input.cityId ?? null,
       citySlug: input.citySlug ?? null,
     });
+  }
+  if (input.categoryId !== undefined || input.categorySlug !== undefined) {
+    updates.categoryId = await resolveListingCategoryId(env, input);
   }
   if (input.latitude !== undefined) updates.latitude = input.latitude != null ? Number(input.latitude) : null;
   if (input.longitude !== undefined) updates.longitude = input.longitude != null ? Number(input.longitude) : null;
