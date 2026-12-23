@@ -8,6 +8,7 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   if (process.env.SKIP_PUBLIC_SSG === '1') return [];
   const items = await prisma.city.findMany({
+    where: { listings: { some: { status: 'published' } } },
     select: { slug: true },
   });
   return items.map((item) => ({ slug: item.slug }));

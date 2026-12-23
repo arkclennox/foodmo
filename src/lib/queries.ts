@@ -53,7 +53,8 @@ async function listListingsUncached(opts: ListingQueryOptions) {
   let orderBy: Record<string, 'asc' | 'desc'> | Array<Record<string, 'asc' | 'desc'>>;
   switch (sort) {
     case 'rating':
-      orderBy = [{ rating: 'desc' }, { createdAt: 'desc' }];
+      // id breaks ties so pages never repeat or skip a listing
+      orderBy = [{ rating: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }];
       break;
     case 'name':
       orderBy = { name: 'asc' };
@@ -377,6 +378,8 @@ export type CityCategoryPair = {
   categorySlug: string;
   categoryName: string;
   count: number;
+  /** ISO date of the most recently updated listing in the pair. */
+  lastUpdated: string | null;
 };
 
 export const listCityCategoryPairs = unstable_cache(
@@ -390,6 +393,7 @@ export const listCityCategoryPairs = unstable_cache(
           categoryId: { not: null },
         },
         _count: { _all: true },
+        _max: { updatedAt: true },
       }),
       prisma.city.findMany({ select: { id: true, slug: true, name: true } }),
       prisma.category.findMany({
@@ -415,6 +419,7 @@ export const listCityCategoryPairs = unstable_cache(
         categorySlug: cat.slug,
         categoryName: cat.name,
         count: g._count._all,
+        lastUpdated: g._max.updatedAt?.toISOString() ?? null,
       });
     }
     return pairs.sort((a, b) => b.count - a.count);

@@ -39,13 +39,13 @@ export function SearchBar({
 export function CategoryQuickLinks() {
   const items = [
     { href: '/kategori/restoran', label: 'Restoran' },
-    { href: '/kategori/cafe', label: 'Cafe' },
-    { href: '/kategori/warung-makan', label: 'Warung Makan' },
+    { href: '/kategori/kafe', label: 'Cafe' },
+    { href: '/kategori/rumah-makan', label: 'Rumah Makan' },
     { href: '/kategori/seafood', label: 'Seafood' },
     { href: '/kategori/bakso', label: 'Bakso' },
     { href: '/kategori/mie-ayam', label: 'Mie Ayam' },
     { href: '/kategori/nasi-goreng', label: 'Nasi Goreng' },
-    { href: '/kategori/kopi', label: 'Kopi' },
+    { href: '/kategori/kedai-kopi', label: 'Kopi' },
   ];
   return (
     <div className="flex flex-wrap gap-2">

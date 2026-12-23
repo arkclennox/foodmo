@@ -1,0 +1,24 @@
+{
+ "category": "AI Search Readiness",
+ "score": 74,
+ "findings": [
+  {
+   "title": "Merek belum dikenali",
+   "severity": "Medium",
+   "description": "Tidak ada hasil tentang FoodMo di dua pencarian merek; mesin malah menyebut Foodmagz, Zomato, dan Qraved.",
+   "recommendation": "Buat profil resmi yang konsisten dan dapatkan sebutan dari media kuliner lokal.",
+   "effort": "High",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Pencarian merek menampilkan foodmo.id"
+  },
+  {
+   "title": "llms.txt tidak ada",
+   "severity": "Info",
+   "description": "Google mengabaikan berkas ini, jadi bukan prioritas.",
+   "recommendation": "Opsional.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Tidak perlu"
+  }
+ ]
+}

@@ -20,7 +20,7 @@ import {
 import { findListingBySlug, listRelatedListings } from '@/lib/queries';
 import { parseJsonObject } from '@/lib/json-fields';
 import { PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
-import { buildMetadata, siteUrl } from '@/lib/seo';
+import { buildMetadata, siteUrl, cleanListingTitle } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import {
   classifyFacilities,
@@ -66,8 +66,12 @@ export async function generateMetadata({
     cityName && !listing.name.toLowerCase().includes(cityName.toLowerCase()) ? ` ${cityName}` : '';
   const hours = parseJsonObject<Record<string, string>>(listing.openingHours);
   const hasHours = !!hours && Object.keys(hours).length > 0;
+  // Some listings only state their hours in the description text.
+  const showsHours = hasHours || /\b\d{1,2}[.:]\d{2}\b|\b24 jam\b/i.test(listing.description);
   return buildMetadata({
-    title: listing.metaTitle || `${listing.name}${where}: Alamat${hasHours ? ' & Jam Buka' : ''}`,
+    title: listing.metaTitle
+      ? cleanListingTitle(listing.metaTitle, showsHours)
+      : `${listing.name}${where}: Alamat${hasHours ? ' & Jam Buka' : ''}`,
     description:
       listing.metaDescription ||
       listing.shortDescription ||
@@ -80,6 +84,13 @@ export async function generateMetadata({
 }
 
 const DAY_LABELS: Record<string, string> = {
+  monday: 'Senin',
+  tuesday: 'Selasa',
+  wednesday: 'Rabu',
+  thursday: 'Kamis',
+  friday: 'Jumat',
+  saturday: 'Sabtu',
+  sunday: 'Minggu',
   mon: 'Senin',
   tue: 'Selasa',
   wed: 'Rabu',
@@ -99,7 +110,7 @@ export default async function ListingDetailPage({
   if (!listing) notFound();
 
   const openingHours = parseJsonObject<Record<string, string>>(listing.openingHours);
-  const [related, relatedArticles] = await Promise.all([
+  const [related, relatedArticles, cityCategoryCount] = await Promise.all([
     listRelatedListings({
       categorySlug: listing.category?.slug,
       citySlug: listing.city?.slug,
@@ -113,7 +124,19 @@ export default async function ListingDetailPage({
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
       take: 3,
     }),
+    listing.cityId && listing.categoryId
+      ? prisma.listing.count({
+          where: {
+            status: 'published',
+            cityId: listing.cityId,
+            categoryId: listing.categoryId,
+          },
+        })
+      : Promise.resolve(0),
   ]);
+  const hasCityCategoryHub =
+    Boolean(listing.city && listing.category) &&
+    cityCategoryCount >= THIN_CONTENT_THRESHOLDS.cityCategoryMinListings;
   const relatedItems = related.items.filter((i) => i.id !== listing.id).slice(0, 3);
 
   const breadcrumbs = breadcrumbSchema([
@@ -122,30 +145,35 @@ export default async function ListingDetailPage({
     ...(listing.city ? [{ name: listing.city.name, url: `/kota/${listing.city.slug}` }] : []),
     { name: listing.name },
   ]);
+  const sameAs = [listing.websiteUrl, listing.instagramUrl, listing.tiktokUrl].filter(
+    (u): u is string => Boolean(u && u.trim()),
+  );
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
     name: listing.name,
     description: listing.description,
-    image: listing.featuredImageUrl || undefined,
+    image: listing.featuredImageUrl || siteUrl('/og-image.png'),
     address: {
       '@type': 'PostalAddress',
       streetAddress: listing.address,
       addressLocality: listing.city?.name,
       addressCountry: 'ID',
     },
+    geo:
+      listing.latitude != null && listing.longitude != null
+        ? {
+            '@type': 'GeoCoordinates',
+            latitude: listing.latitude,
+            longitude: listing.longitude,
+          }
+        : undefined,
+    hasMap: listing.googleMapsUrl || undefined,
+    sameAs: sameAs.length > 0 ? sameAs : undefined,
     telephone: listing.phone || undefined,
     url: siteUrl(`/tempat-makan/${listing.slug}`),
     servesCuisine: listing.category?.name,
     priceRange: listing.priceRange || undefined,
-    aggregateRating:
-      listing.rating > 0
-        ? {
-            '@type': 'AggregateRating',
-            ratingValue: listing.rating,
-            ratingCount: 1,
-          }
-        : undefined,
   };
 
   return (
@@ -154,6 +182,7 @@ export default async function ListingDetailPage({
         items={[
           { label: 'Beranda', href: '/' },
           { label: 'Direktori', href: '/tempat-makan' },
+          ...(listing.city ? [{ label: listing.city.name, href: `/kota/${listing.city.slug}` }] : []),
           { label: listing.name },
         ]}
       />
@@ -190,6 +219,15 @@ export default async function ListingDetailPage({
               {listing.city && (
                 <Link prefetch={false} href={`/kota/${listing.city.slug}`} className="badge-outline">
                   {listing.city.name}
+                </Link>
+              )}
+              {hasCityCategoryHub && listing.city && listing.category && (
+                <Link
+                  prefetch={false}
+                  href={`/kota/${listing.city.slug}/${listing.category.slug}`}
+                  className="badge-outline hover:border-navy hover:text-navy"
+                >
+                  {listing.category.name} di {listing.city.name}
                 </Link>
               )}
               {listing.priceRange && (

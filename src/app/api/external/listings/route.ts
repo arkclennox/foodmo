@@ -6,6 +6,7 @@ import { slugify } from '@/lib/slug';
 import { listingInputSchema } from '@/lib/validators';
 import { toJsonString } from '@/lib/json-fields';
 import { revalidateListings } from '@/lib/revalidate';
+import { normalizeCityId } from '@/lib/city-normalize';
 
 export async function POST(req: NextRequest) {
   const auth = await authenticateApiKey(req, 'listings:create');
@@ -28,8 +29,10 @@ export async function POST(req: NextRequest) {
   const existing = await prisma.listing.findUnique({ where: { slug } });
   if (existing) return ERR.conflict(`Slug "${slug}" sudah dipakai`);
 
+  const cityId = await normalizeCityId(input.cityId);
+
   // Mencegah duplicate berdasar nama dan kota
-  const duplicate = await findDuplicateListing(input.name, input.cityId);
+  const duplicate = await findDuplicateListing(input.name, cityId);
   if (duplicate) return ERR.conflict(`Listing dengan nama "${input.name}" di kota tersebut sudah terdaftar`);
 
 
@@ -40,7 +43,7 @@ export async function POST(req: NextRequest) {
       description: input.description,
       shortDescription: input.shortDescription ?? null,
       categoryId: input.categoryId ?? null,
-      cityId: input.cityId ?? null,
+      cityId,
       address: input.address,
       latitude: input.latitude ?? null,
       longitude: input.longitude ?? null,

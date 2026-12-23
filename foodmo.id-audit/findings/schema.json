@@ -1,0 +1,33 @@
+{
+ "category": "Schema / Structured Data",
+ "score": 52,
+ "findings": [
+  {
+   "title": "Rating rekayasa di schema",
+   "severity": "Critical",
+   "description": "115 dari 120 listing live menulis aggregateRating dengan ratingCount 1. Angka 4,6 itu berasal dari sumber publik, bukan satu ulasan di FoodMo. Ini melanggar pedoman review snippet Google dan berisiko tindakan manual. Kode lokal sudah menghapusnya, tetapi belum tayang.",
+   "recommendation": "Deploy src/app/tempat-makan/[slug]/page.tsx versi lokal.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "grep aggregateRating di listing live kosong"
+  },
+  {
+   "title": "Jam buka tidak masuk schema",
+   "severity": "Medium",
+   "description": "Jam sudah tampil di sebagian listing, tetapi openingHoursSpecification tidak dihasilkan dari field openingHours.",
+   "recommendation": "Hasilkan openingHoursSpecification hanya bila data jam valid.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Rich Results Test membaca jam"
+  },
+  {
+   "title": "Organization tanpa sameAs",
+   "severity": "Low",
+   "description": "Entitas FoodMo tidak menautkan profil resmi mana pun.",
+   "recommendation": "Tambah sameAs setelah URL profil dikonfirmasi pemilik.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "sameAs berisi profil resmi"
+  }
+ ]
+}

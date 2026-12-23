@@ -14,11 +14,18 @@ export async function GET() {
       _count: { select: { listings: { where: { status: 'published' } } } },
     },
   });
+  // The row's own updatedAt never moves when its listings change.
+  const latest = await prisma.listing.groupBy({
+    by: ['categoryId'],
+    where: { status: 'published', categoryId: { not: null } },
+    _max: { updatedAt: true },
+  });
+  const lastUpdated = new Map(latest.map((g) => [g.categoryId, g._max.updatedAt]));
   const entries = categories
     .filter((c) => c._count.listings >= THIN_CONTENT_THRESHOLDS.categoryMinListings)
     .map((c) => ({
       loc: `${origin}/kategori/${c.slug}`,
-      lastmod: c.updatedAt,
+      lastmod: lastUpdated.get(c.id) ?? c.updatedAt,
       changefreq: 'weekly' as const,
       priority: 0.7,
     }));

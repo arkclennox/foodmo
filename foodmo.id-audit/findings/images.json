@@ -1,0 +1,24 @@
+{
+ "category": "Images",
+ "score": 78,
+ "findings": [
+  {
+   "title": "Sebagian gambar menumpang Google dan gagal",
+   "severity": "Low",
+   "description": "1 dari 60 gambar utama sampel di-hotlink dari lh3.googleusercontent.com dan membalas 403.",
+   "recommendation": "Pindahkan semua gambar hotlink ke R2.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Tidak ada src googleusercontent.com di listing"
+  },
+  {
+   "title": "og:image kosong",
+   "severity": "Low",
+   "description": "11 dari 120 listing live tidak punya og:image. Fallback sudah ada di kode lokal.",
+   "recommendation": "Ikut ter-deploy bersama perubahan lokal.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "og:image ada di semua listing"
+  }
+ ]
+}

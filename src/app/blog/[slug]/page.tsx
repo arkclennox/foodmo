@@ -81,17 +81,19 @@ export default async function ArticleDetailPage({
   });
   const relatedItems = related.items.filter((a) => a.id !== article.id).slice(0, 3);
 
+  const isOrgAuthor =
+    !article.authorName || /^(tim\s+)?foodmo$/i.test(article.authorName.trim());
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: article.title,
     description: article.excerpt || undefined,
-    image: article.featuredImageUrl || undefined,
+    image: article.featuredImageUrl || siteUrl('/og-image.png'),
     datePublished: toIsoString(article.publishedAt ?? article.createdAt),
     dateModified: toIsoString(article.updatedAt),
-    author: article.authorName
-      ? { '@type': 'Person', name: article.authorName }
-      : { '@type': 'Organization', name: 'FoodMo' },
+    author: isOrgAuthor
+      ? { '@type': 'Organization', name: article.authorName || 'FoodMo', url: siteUrl() }
+      : { '@type': 'Person', name: article.authorName },
     publisher: {
       '@type': 'Organization',
       name: 'FoodMo',
@@ -117,9 +119,7 @@ export default async function ArticleDetailPage({
       <article className="mx-auto max-w-3xl">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {article.category && (
-            <Link prefetch={false} href={`/blog?category=${article.category.slug}`} className="badge">
-              {article.category.name}
-            </Link>
+            <span className="badge">{article.category.name}</span>
           )}
           <span className="text-sm text-black/60">
             {formatDate(article.publishedAt)}

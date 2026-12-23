@@ -9,10 +9,9 @@ export const revalidate = 86400; // 1 hari
 export async function GET() {
   const origin = siteUrl().replace(/\/$/, '');
   const pairs = await listCityCategoryPairs(THIN_CONTENT_THRESHOLDS.cityCategoryMinListings);
-  const now = new Date();
   const entries = pairs.map((p) => ({
     loc: `${origin}/kota/${p.citySlug}/${p.categorySlug}`,
-    lastmod: now,
+    lastmod: p.lastUpdated ?? undefined,
     changefreq: 'weekly' as const,
     priority: p.count >= 10 ? 0.8 : 0.7,
   }));

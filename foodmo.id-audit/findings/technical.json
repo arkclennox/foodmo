@@ -1,0 +1,51 @@
+{
+ "category": "Technical SEO",
+ "score": 62,
+ "findings": [
+  {
+   "title": "183 tautan paginasi kota × kategori berujung 404",
+   "severity": "High",
+   "description": "Halaman seperti /kota/jakarta/bakso menautkan /kota/jakarta/bakso/halaman/2 dst., tetapi rute itu tidak pernah dibuat. 20 dari 20 URL yang diuji live membalas 404. Pengunjung dan crawler hanya bisa melihat 12 listing pertama. Sumber: basePath di src/app/kota/[slug]/[category]/page.tsx:268 dan src/components/DirectoryLayout.tsx:31.",
+   "recommendation": "Tambah rute src/app/kota/[slug]/[category]/halaman/[page]/page.tsx, meniru /kota/[slug]/halaman/[page].",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl /kota/jakarta/bakso/halaman/2 membalas 200 dengan canonical sendiri"
+  },
+  {
+   "title": "Perbaikan SEO lokal belum tayang, dan satu di antaranya akan merusak beranda",
+   "severity": "High",
+   "description": "12 file terlacak yang berubah (rating palsu dihapus, geo, tautan hub, og:image default, sitemap di robots.txt, _redirects) belum di-commit dan belum ada di situs live. Filter baru di src/app/kategori/[slug]/page.tsx juga menghapus kategori kosong, sehingga tautan Cafe, Warung Makan, dan Kopi di beranda akan menjadi 404.",
+   "recommendation": "Perbaiki CategoryQuickLinks dulu, lalu commit dan deploy. Tarik database VPS sebelum build (npm run db:pull-vps, build dengan USE_LOCAL_SQLITE=1): master sekarang SQLite di VPS, sedangkan .env.local membuat build memakai prisma/foodmo.db lokal, yang kekurangan 134 listing yang sudah live.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Listing lama tidak lagi memuat aggregateRating; tautan beranda 200"
+  },
+  {
+   "title": "Status indeks Google tidak diketahui",
+   "severity": "High",
+   "description": "foodmo.id tidak muncul di pencarian site: maupun nama merek. Alat pencarinya bukan Google Indonesia, jadi ini indikasi, bukan bukti.",
+   "recommendation": "Verifikasi domain di Google Search Console, kirim /sitemap.xml, lalu cek laporan Pages.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Laporan Pages menunjukkan jumlah URL terindeks"
+  },
+  {
+   "title": "lastmod sitemap tidak bisa dipercaya",
+   "severity": "Medium",
+   "description": "5.080 dari 5.333 listing bertanggal 2026-12-21 (penulisan massal), sedangkan semua kota dan kategori bertanggal 2024-12-09 walau isinya berubah.",
+   "recommendation": "Untuk kota dan kategori, pakai updatedAt terbaru dari listing di dalamnya.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "lastmod kota mengikuti listing terbaru"
+  },
+  {
+   "title": "Header keamanan tidak ada",
+   "severity": "Low",
+   "description": "HSTS, X-Content-Type-Options, Referrer-Policy, dan pembatas framing tidak dikirim.",
+   "recommendation": "Tempel blok _headers dari fix kit.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "curl -I menampilkan header"
+  }
+ ]
+}

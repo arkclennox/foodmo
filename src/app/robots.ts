@@ -47,7 +47,9 @@ export default function robots(): MetadataRoute.Robots {
     ],
     sitemap: [
       siteUrl('/sitemap.xml'),
+      siteUrl('/sitemap-static.xml'),
       siteUrl('/sitemap-cities.xml'),
+      siteUrl('/sitemap-city-categories.xml'),
       siteUrl('/sitemap-categories.xml'),
       siteUrl('/sitemap-listings.xml'),
       siteUrl('/sitemap-articles.xml'),

@@ -56,7 +56,7 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
   const breadcrumbs = breadcrumbSchema([
     { name: 'Beranda', url: '/' },
     { name: 'Kategori', url: '/kategori' },
-    { name: category.name },
+    { name: titleCase(category.name) },
   ]);
 
   return (

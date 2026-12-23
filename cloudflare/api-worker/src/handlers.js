@@ -65,6 +65,76 @@ function hydrateArticle(row) {
   };
 }
 
+const CANONICAL_CITY_SLUG_ALIASES = {
+  'kota-jakarta-selatan': 'jakarta-selatan',
+  'kota-jakarta-utara': 'jakarta-utara',
+  'kota-jakarta-barat': 'jakarta',
+  'kota-jakarta-pusat': 'jakarta',
+  'kota-jakarta-timur': 'jakarta',
+  'kota-surakarta': 'solo',
+  surakarta: 'solo',
+  'kabupaten-sukoharjo': 'solo',
+  'kabupaten-sleman': 'yogyakarta',
+  'kota-yogyakarta': 'yogyakarta',
+  'kabupaten-bantul': 'yogyakarta',
+  'kabupaten-badung': 'bali',
+  'kota-denpasar': 'bali',
+  'kabupaten-gianyar': 'bali',
+  'kota-bandung': 'bandung',
+  'kota-surabaya': 'surabaya',
+  'kota-semarang': 'semarang',
+  'kota-malang': 'malang',
+  'kota-medan': 'medan',
+  'kota-bekasi': 'bekasi',
+  'kota-depok': 'depok',
+  'kota-tangerang': 'tangerang',
+  'kota-batu': 'batu',
+  'kota-blitar': 'blitar',
+  'kota-kediri': 'kediri',
+  'kota-magelang': 'magelang',
+  'kota-pasuruan': 'pasuruan',
+  'kota-probolinggo': 'probolinggo',
+  'kota-banjarmasin': 'banjarmasin',
+  'kota-sukabumi': 'sukabumi',
+  'kabupaten-sidoarjo': 'sidoarjo',
+  'kabupaten-gresik': 'gresik',
+  'kabupaten-jember': 'jember',
+  'kabupaten-banyuwangi': 'banyuwangi',
+  'kabupaten-lamongan': 'lamongan',
+  'kabupaten-lumajang': 'lumajang',
+  'kabupaten-situbondo': 'situbondo',
+  'kabupaten-bondowoso': 'bondowoso',
+  'kabupaten-kulon-progo': 'kulon-progo',
+};
+
+async function resolveCanonicalCityId(env, { cityId, citySlug } = {}) {
+  let row = null;
+  if (cityId) {
+    row = await env.DB.prepare('SELECT id, slug FROM "City" WHERE id = ? LIMIT 1').bind(cityId).first();
+  } else if (citySlug) {
+    const cleanSlug = String(citySlug).trim().toLowerCase();
+    const mappedSlug =
+      CANONICAL_CITY_SLUG_ALIASES[cleanSlug] ||
+      (/^(kota|kabupaten)-/.test(cleanSlug) ? cleanSlug.replace(/^(kota|kabupaten)-/, '') : cleanSlug);
+    row =
+      (await env.DB.prepare('SELECT id, slug FROM "City" WHERE slug = ? LIMIT 1').bind(mappedSlug).first()) ||
+      (mappedSlug !== cleanSlug
+        ? await env.DB.prepare('SELECT id, slug FROM "City" WHERE slug = ? LIMIT 1').bind(cleanSlug).first()
+        : null);
+  }
+  if (!row) return cityId || null;
+
+  const targetSlug =
+    CANONICAL_CITY_SLUG_ALIASES[row.slug] ||
+    (/^(kota|kabupaten)-/.test(row.slug) ? row.slug.replace(/^(kota|kabupaten)-/, '') : null);
+  if (!targetSlug || targetSlug === row.slug) return row.id;
+
+  const canonical = await env.DB.prepare('SELECT id FROM "City" WHERE slug = ? LIMIT 1')
+    .bind(targetSlug)
+    .first();
+  return canonical ? canonical.id : row.id;
+}
+
 export async function listCities(env, { search, limit } = {}) {
   const lim = Math.min(Math.max(Number(limit) || 1000, 1), 1000);
   if (search && search.trim()) {
@@ -177,12 +247,11 @@ export async function createListing(env, input) {
   const dupSlug = await env.DB.prepare('SELECT id FROM "Listing" WHERE slug = ? LIMIT 1').bind(slug).first();
   if (dupSlug) throw new ApiError(409, 'CONFLICT', `Slug "${slug}" sudah dipakai`);
 
-  // Resolve optional citySlug / categorySlug convenience fields if cityId / categoryId omitted
-  let cityId = input.cityId || null;
-  if (!cityId && input.citySlug) {
-    const c = await env.DB.prepare('SELECT id FROM "City" WHERE slug = ? LIMIT 1').bind(input.citySlug).first();
-    if (c) cityId = c.id;
-  }
+  // Resolve & normalize cityId / citySlug to canonical active city (prevents BPS kota-/kabupaten- splits)
+  const cityId = await resolveCanonicalCityId(env, {
+    cityId: input.cityId || null,
+    citySlug: input.citySlug || null,
+  });
   let categoryId = input.categoryId || null;
   if (!categoryId && input.categorySlug) {
     const cat = await env.DB.prepare('SELECT id FROM "Category" WHERE slug = ? LIMIT 1')
@@ -281,6 +350,12 @@ export async function updateListing(env, idOrSlug, input) {
   ];
   for (const f of scalarFields) {
     if (input[f] !== undefined) updates[f] = input[f];
+  }
+  if (input.cityId !== undefined || input.citySlug !== undefined) {
+    updates.cityId = await resolveCanonicalCityId(env, {
+      cityId: input.cityId ?? null,
+      citySlug: input.citySlug ?? null,
+    });
   }
   if (input.latitude !== undefined) updates.latitude = input.latitude != null ? Number(input.latitude) : null;
   if (input.longitude !== undefined) updates.longitude = input.longitude != null ? Number(input.longitude) : null;

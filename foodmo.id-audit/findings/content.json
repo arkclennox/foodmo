@@ -1,0 +1,51 @@
+{
+ "category": "Content Quality",
+ "score": 46,
+ "findings": [
+  {
+   "title": "Deskripsi listing nyaris seragam",
+   "severity": "High",
+   "description": "Setelah nama, alamat, kota, dan kategori dihapus, 66,5% dari 400 listing sampel punya kemiripan trigram di atas 0,5 dengan listing lain. Lima ribu halaman dengan pola kalimat sama berisiko dilewati Google dan mendekati definisi scaled content abuse.",
+   "recommendation": "Jangan tulis ulang massal. Isi fakta unik (jam, harga, menu andalan) untuk 300 listing teratas; noindex listing tanpa fakta tambahan bila GSC menunjukkan banyak \"Crawled, currently not indexed\".",
+   "effort": "High",
+   "surface": "Codebase/CMS",
+   "verify_check": "Rasio terindeks di GSC naik setelah pengayaan"
+  },
+  {
+   "title": "Judul menjanjikan Jam Buka yang tidak ada",
+   "severity": "High",
+   "description": "39 dari 120 listing live yang disampel memakai \"Jam Buka\" di judul tetapi tidak menampilkan jam apa pun. Teksnya berasal dari metaTitle di database VPS, bukan dari template kode.",
+   "recommendation": "Kosongkan metaTitle hasil massal agar kode memakai template yang hanya menyebut Jam Buka bila datanya ada.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Sampel ulang 120 listing: 0 janji kosong"
+  },
+  {
+   "title": "Kota listing tidak cocok dengan alamat",
+   "severity": "Medium",
+   "description": "633 dari 5.199 listing build tidak menyebut kotanya di alamat. Sebagian wajar (Solo/Surakarta), sebagian keliru: Vier Cafe di Tambaksari dan Pink Coffee 99 di Wonokromo sama-sama ditandai \"Surabaya Utara\".",
+   "recommendation": "Tinjau pecahan Surabaya, Jakarta, dan Bandung; petakan berdasarkan kecamatan atau gabungkan ke kota induk.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Sampel 50 alamat cocok dengan kotanya"
+  },
+  {
+   "title": "Artikel tanpa penulis nyata",
+   "severity": "Medium",
+   "description": "Semua 35 artikel ditulis \"Tim Foodmo\".",
+   "recommendation": "Cantumkan editor asli dengan halaman profil bila ada orangnya.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Artikel menampilkan nama dan tautan profil"
+  },
+  {
+   "title": "Listing ganda",
+   "severity": "Low",
+   "description": "4 pasang listing punya nama dan alamat sama, misalnya blue-doors-dharmawangsa dan -2.",
+   "recommendation": "Gabungkan dan tambah redirect 301.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "URL ganda membalas 301"
+  }
+ ]
+}

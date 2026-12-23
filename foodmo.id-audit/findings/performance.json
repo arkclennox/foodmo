@@ -1,0 +1,24 @@
+{
+ "category": "Performance (CWV)",
+ "score": 55,
+ "findings": [
+  {
+   "title": "Iklan dan peta memberatkan halaman listing",
+   "severity": "Medium",
+   "description": "Listing uji berbobot 2.637 KiB; sekitar 1 MB dari jaringan iklan dan 460 KB dari Google Maps. Halaman kota 583 KiB. Lighthouse memberi LCP 7,2 dtk dan TBT 4,1 dtk, tetapi mesin uji sangat sibuk (load 84-250 di 8 core), jadi angka waktunya tidak bisa dijadikan patokan.",
+   "recommendation": "Muat peta setelah diklik dan tunda skrip iklan sampai halaman selesai dimuat.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Bobot listing di bawah 1.500 KiB"
+  },
+  {
+   "title": "Iklan bergaya undian di bawah alamat",
+   "severity": "Medium",
+   "description": "Pada layar mobile, iklan \"YOUR Lucky Day? Free Spin\" muncul tepat sebelum deskripsi.",
+   "recommendation": "Blokir kategori judi/undian di dasbor Adsterra dan pindahkan unit ke bawah informasi utama.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Tangkapan layar ulang tanpa iklan undian"
+  }
+ ]
+}

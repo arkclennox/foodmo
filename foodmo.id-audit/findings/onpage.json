@@ -1,0 +1,33 @@
+{
+ "category": "On-Page SEO",
+ "score": 56,
+ "findings": [
+  {
+   "title": "Tombol Cafe, Warung Makan, dan Kopi di beranda menuju halaman kosong",
+   "severity": "High",
+   "description": "Ketiganya membuka halaman noindex berjudul \"Daftar 0 Cafe di Indonesia\" dan sejenisnya. Sumber: src/components/SearchBar.tsx:42, 43, dan 48. Datanya ada di /kategori/kafe dan /kategori/kedai-kopi.",
+   "recommendation": "Arahkan Cafe ke /kategori/kafe dan Kopi ke /kategori/kedai-kopi; ganti Warung Makan dengan slug kategori yang berisi listing.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Ketiga tautan membuka halaman dengan listing"
+  },
+  {
+   "title": "Judul terlalu panjang dan merek dobel",
+   "severity": "Medium",
+   "description": "84 dari 120 judul listing live lebih dari 60 karakter, dan 19 memuat merek dua kali (\"| Foodmo · FoodMo\").",
+   "recommendation": "Kosongkan metaTitle massal dan buang sufiks Foodmo saat menyimpan lewat API.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Tidak ada judul dengan \"Foodmo ·\""
+  },
+  {
+   "title": "Listing kekurangan tautan masuk",
+   "severity": "Medium",
+   "description": "Median tautan masuk per listing hanya 3, dan 0 dari 120 listing live menautkan halaman kota × kategori. Perbaikannya sudah ada di kode lokal.",
+   "recommendation": "Deploy perubahan lokal dan perbaiki paginasi.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Listing live memuat tautan \"Bakso di Jakarta\""
+  }
+ ]
+}

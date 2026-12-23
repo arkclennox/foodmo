@@ -6,6 +6,7 @@ import { slugify } from '@/lib/slug';
 import { listingPatchSchema } from '@/lib/validators';
 import { toJsonString } from '@/lib/json-fields';
 import { revalidateAllContent, revalidateListings } from '@/lib/revalidate';
+import { normalizeCityId } from '@/lib/city-normalize';
 
 export async function PATCH(
   req: NextRequest,
@@ -42,10 +43,13 @@ export async function PATCH(
     }
   }
 
+  const normalizedCityId =
+    input.cityId !== undefined ? await normalizeCityId(input.cityId) : undefined;
+
   // Mencegah perubahan nama/kota menjadi duplikat dengan listing lain
-  if (input.name !== undefined || input.cityId !== undefined) {
+  if (input.name !== undefined || normalizedCityId !== undefined) {
     const checkName = input.name ?? existing.name;
-    const checkCity = input.cityId !== undefined ? input.cityId : existing.cityId;
+    const checkCity = normalizedCityId !== undefined ? normalizedCityId : existing.cityId;
     
     const duplicate = await findDuplicateListing(checkName, checkCity, existing.id);
     if (duplicate) return ERR.conflict(`Listing dengan nama "${checkName}" di kota tersebut sudah terdaftar`);
@@ -57,7 +61,7 @@ export async function PATCH(
   if (input.description !== undefined) data.description = input.description;
   if (input.shortDescription !== undefined) data.shortDescription = input.shortDescription;
   if (input.categoryId !== undefined) data.categoryId = input.categoryId;
-  if (input.cityId !== undefined) data.cityId = input.cityId;
+  if (normalizedCityId !== undefined) data.cityId = normalizedCityId;
   if (input.address !== undefined) data.address = input.address;
   if (input.latitude !== undefined) data.latitude = input.latitude;
   if (input.longitude !== undefined) data.longitude = input.longitude;

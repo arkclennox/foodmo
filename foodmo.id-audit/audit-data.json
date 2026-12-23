@@ -1,0 +1,814 @@
+{
+ "meta": {
+  "domain": "foodmo.id",
+  "url": "https://www.foodmo.id/",
+  "audit_date": "2026-12-23",
+  "pages_crawled": 111,
+  "html_pages": 111,
+  "sitemap_urls": 5742,
+  "data_sources": [
+   "crawl_site",
+   "local static build scan (6872 files)",
+   "120 live listings sample",
+   "Lighthouse 13.8.0 (1 run)",
+   "WebSearch"
+  ],
+  "unavailable": [
+   "GSC",
+   "GA4",
+   "CrUX",
+   "DataForSEO",
+   "Bing",
+   "Common Crawl"
+  ]
+ },
+ "summary": {
+  "health_score": 57.4,
+  "business_type": "Publisher / direktori kuliner programatik",
+  "top_findings": [
+   "183 tautan paginasi kota × kategori berujung 404",
+   "Perbaikan SEO lokal belum tayang, dan satu di antaranya akan merusak beranda",
+   "Status indeks Google tidak diketahui",
+   "Deskripsi listing nyaris seragam",
+   "Judul menjanjikan Jam Buka yang tidak ada",
+   "Tombol Cafe, Warung Makan, dan Kopi di beranda menuju halaman kosong",
+   "Rating rekayasa di schema"
+  ],
+  "quick_wins": [
+   "Perbaiki tiga tautan CategoryQuickLinks",
+   "Tarik DB VPS, lalu deploy perubahan lokal",
+   "Kosongkan metaTitle massal",
+   "Tambah rute paginasi kota × kategori",
+   "Pasang Search Console"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 62,
+   "weight": 22,
+   "what_works": [
+    "HTTPS dan redirect apex/http ke www 301",
+    "URL tak dikenal membalas 404 asli",
+    "Konten utama ada di HTML tanpa JavaScript",
+    "Canonical benar di semua 6.871 halaman build (kecuali 404)",
+    "Googlebot dan bingbot mendapat 200"
+   ],
+   "findings": [
+    {
+     "title": "183 tautan paginasi kota × kategori berujung 404",
+     "severity": "High",
+     "description": "Halaman seperti /kota/jakarta/bakso menautkan /kota/jakarta/bakso/halaman/2 dst., tetapi rute itu tidak pernah dibuat. 20 dari 20 URL yang diuji live membalas 404. Pengunjung dan crawler hanya bisa melihat 12 listing pertama. Sumber: basePath di src/app/kota/[slug]/[category]/page.tsx:268 dan src/components/DirectoryLayout.tsx:31.",
+     "recommendation": "Tambah rute src/app/kota/[slug]/[category]/halaman/[page]/page.tsx, meniru /kota/[slug]/halaman/[page].",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl /kota/jakarta/bakso/halaman/2 membalas 200 dengan canonical sendiri"
+    },
+    {
+     "title": "Perbaikan SEO lokal belum tayang, dan satu di antaranya akan merusak beranda",
+     "severity": "High",
+     "description": "12 file terlacak yang berubah (rating palsu dihapus, geo, tautan hub, og:image default, sitemap di robots.txt, _redirects) belum di-commit dan belum ada di situs live. Filter baru di src/app/kategori/[slug]/page.tsx juga menghapus kategori kosong, sehingga tautan Cafe, Warung Makan, dan Kopi di beranda akan menjadi 404.",
+     "recommendation": "Perbaiki CategoryQuickLinks dulu, lalu commit dan deploy. Tarik database VPS sebelum build (npm run db:pull-vps, build dengan USE_LOCAL_SQLITE=1): master sekarang SQLite di VPS, sedangkan .env.local membuat build memakai prisma/foodmo.db lokal, yang kekurangan 134 listing yang sudah live.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Listing lama tidak lagi memuat aggregateRating; tautan beranda 200"
+    },
+    {
+     "title": "Status indeks Google tidak diketahui",
+     "severity": "High",
+     "description": "foodmo.id tidak muncul di pencarian site: maupun nama merek. Alat pencarinya bukan Google Indonesia, jadi ini indikasi, bukan bukti.",
+     "recommendation": "Verifikasi domain di Google Search Console, kirim /sitemap.xml, lalu cek laporan Pages.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Laporan Pages menunjukkan jumlah URL terindeks"
+    },
+    {
+     "title": "lastmod sitemap tidak bisa dipercaya",
+     "severity": "Medium",
+     "description": "5.080 dari 5.333 listing bertanggal 2026-12-21 (penulisan massal), sedangkan semua kota dan kategori bertanggal 2024-12-09 walau isinya berubah.",
+     "recommendation": "Untuk kota dan kategori, pakai updatedAt terbaru dari listing di dalamnya.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "lastmod kota mengikuti listing terbaru"
+    },
+    {
+     "title": "Header keamanan tidak ada",
+     "severity": "Low",
+     "description": "HSTS, X-Content-Type-Options, Referrer-Policy, dan pembatas framing tidak dikirim.",
+     "recommendation": "Tempel blok _headers dari fix kit.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "curl -I menampilkan header"
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 46,
+   "weight": 23,
+   "what_works": [
+    "Deskripsi listing median 137 kata dengan alamat dan fasilitas nyata",
+    "35 artikel blog, median 992 kata",
+    "Ada halaman editorial, koreksi data, dan kontak"
+   ],
+   "findings": [
+    {
+     "title": "Deskripsi listing nyaris seragam",
+     "severity": "High",
+     "description": "Setelah nama, alamat, kota, dan kategori dihapus, 66,5% dari 400 listing sampel punya kemiripan trigram di atas 0,5 dengan listing lain. Lima ribu halaman dengan pola kalimat sama berisiko dilewati Google dan mendekati definisi scaled content abuse.",
+     "recommendation": "Jangan tulis ulang massal. Isi fakta unik (jam, harga, menu andalan) untuk 300 listing teratas; noindex listing tanpa fakta tambahan bila GSC menunjukkan banyak \"Crawled, currently not indexed\".",
+     "effort": "High",
+     "surface": "Codebase/CMS",
+     "verify_check": "Rasio terindeks di GSC naik setelah pengayaan"
+    },
+    {
+     "title": "Judul menjanjikan Jam Buka yang tidak ada",
+     "severity": "High",
+     "description": "39 dari 120 listing live yang disampel memakai \"Jam Buka\" di judul tetapi tidak menampilkan jam apa pun. Teksnya berasal dari metaTitle di database VPS, bukan dari template kode.",
+     "recommendation": "Kosongkan metaTitle hasil massal agar kode memakai template yang hanya menyebut Jam Buka bila datanya ada.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Sampel ulang 120 listing: 0 janji kosong"
+    },
+    {
+     "title": "Kota listing tidak cocok dengan alamat",
+     "severity": "Medium",
+     "description": "633 dari 5.199 listing build tidak menyebut kotanya di alamat. Sebagian wajar (Solo/Surakarta), sebagian keliru: Vier Cafe di Tambaksari dan Pink Coffee 99 di Wonokromo sama-sama ditandai \"Surabaya Utara\".",
+     "recommendation": "Tinjau pecahan Surabaya, Jakarta, dan Bandung; petakan berdasarkan kecamatan atau gabungkan ke kota induk.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Sampel 50 alamat cocok dengan kotanya"
+    },
+    {
+     "title": "Artikel tanpa penulis nyata",
+     "severity": "Medium",
+     "description": "Semua 35 artikel ditulis \"Tim Foodmo\".",
+     "recommendation": "Cantumkan editor asli dengan halaman profil bila ada orangnya.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Artikel menampilkan nama dan tautan profil"
+    },
+    {
+     "title": "Listing ganda",
+     "severity": "Low",
+     "description": "4 pasang listing punya nama dan alamat sama, misalnya blue-doors-dharmawangsa dan -2.",
+     "recommendation": "Gabungkan dan tambah redirect 301.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "URL ganda membalas 301"
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 56,
+   "weight": 20,
+   "what_works": [
+    "Setiap halaman punya tepat satu H1 dan meta description",
+    "Halaman kota × kategori memuat jumlah tempat di judul dan daftar 10 teratas",
+    "Tidak ada meta description ganda di build"
+   ],
+   "findings": [
+    {
+     "title": "Tombol Cafe, Warung Makan, dan Kopi di beranda menuju halaman kosong",
+     "severity": "High",
+     "description": "Ketiganya membuka halaman noindex berjudul \"Daftar 0 Cafe di Indonesia\" dan sejenisnya. Sumber: src/components/SearchBar.tsx:42, 43, dan 48. Datanya ada di /kategori/kafe dan /kategori/kedai-kopi.",
+     "recommendation": "Arahkan Cafe ke /kategori/kafe dan Kopi ke /kategori/kedai-kopi; ganti Warung Makan dengan slug kategori yang berisi listing.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Ketiga tautan membuka halaman dengan listing"
+    },
+    {
+     "title": "Judul terlalu panjang dan merek dobel",
+     "severity": "Medium",
+     "description": "84 dari 120 judul listing live lebih dari 60 karakter, dan 19 memuat merek dua kali (\"| Foodmo · FoodMo\").",
+     "recommendation": "Kosongkan metaTitle massal dan buang sufiks Foodmo saat menyimpan lewat API.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Tidak ada judul dengan \"Foodmo ·\""
+    },
+    {
+     "title": "Listing kekurangan tautan masuk",
+     "severity": "Medium",
+     "description": "Median tautan masuk per listing hanya 3, dan 0 dari 120 listing live menautkan halaman kota × kategori. Perbaikannya sudah ada di kode lokal.",
+     "recommendation": "Deploy perubahan lokal dan perbaiki paginasi.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Listing live memuat tautan \"Bakso di Jakarta\""
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 52,
+   "weight": 10,
+   "what_works": [
+    "Restaurant, BreadcrumbList, ItemList, dan BlogPosting valid sebagai JSON",
+    "Tidak ada JSON-LD rusak di 6.872 file"
+   ],
+   "findings": [
+    {
+     "title": "Rating rekayasa di schema",
+     "severity": "Critical",
+     "description": "115 dari 120 listing live menulis aggregateRating dengan ratingCount 1. Angka 4,6 itu berasal dari sumber publik, bukan satu ulasan di FoodMo. Ini melanggar pedoman review snippet Google dan berisiko tindakan manual. Kode lokal sudah menghapusnya, tetapi belum tayang.",
+     "recommendation": "Deploy src/app/tempat-makan/[slug]/page.tsx versi lokal.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "grep aggregateRating di listing live kosong"
+    },
+    {
+     "title": "Jam buka tidak masuk schema",
+     "severity": "Medium",
+     "description": "Jam sudah tampil di sebagian listing, tetapi openingHoursSpecification tidak dihasilkan dari field openingHours.",
+     "recommendation": "Hasilkan openingHoursSpecification hanya bila data jam valid.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Rich Results Test membaca jam"
+    },
+    {
+     "title": "Organization tanpa sameAs",
+     "severity": "Low",
+     "description": "Entitas FoodMo tidak menautkan profil resmi mana pun.",
+     "recommendation": "Tambah sameAs setelah URL profil dikonfirmasi pemilik.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "sameAs berisi profil resmi"
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 55,
+   "weight": 10,
+   "what_works": [
+    "CLS 0 di kedua halaman uji",
+    "Gambar immutable dan umumnya WebP"
+   ],
+   "findings": [
+    {
+     "title": "Iklan dan peta memberatkan halaman listing",
+     "severity": "Medium",
+     "description": "Listing uji berbobot 2.637 KiB; sekitar 1 MB dari jaringan iklan dan 460 KB dari Google Maps. Halaman kota 583 KiB. Lighthouse memberi LCP 7,2 dtk dan TBT 4,1 dtk, tetapi mesin uji sangat sibuk (load 84-250 di 8 core), jadi angka waktunya tidak bisa dijadikan patokan.",
+     "recommendation": "Muat peta setelah diklik dan tunda skrip iklan sampai halaman selesai dimuat.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Bobot listing di bawah 1.500 KiB"
+    },
+    {
+     "title": "Iklan bergaya undian di bawah alamat",
+     "severity": "Medium",
+     "description": "Pada layar mobile, iklan \"YOUR Lucky Day? Free Spin\" muncul tepat sebelum deskripsi.",
+     "recommendation": "Blokir kategori judi/undian di dasbor Adsterra dan pindahkan unit ke bawah informasi utama.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Tangkapan layar ulang tanpa iklan undian"
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 74,
+   "weight": 10,
+   "what_works": [
+    "OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot mendapat 200",
+    "GPTBot diblokir (403) dan crawler training lain dilarang di robots.txt",
+    "Konten terbaca tanpa JavaScript"
+   ],
+   "findings": [
+    {
+     "title": "Merek belum dikenali",
+     "severity": "Medium",
+     "description": "Tidak ada hasil tentang FoodMo di dua pencarian merek; mesin malah menyebut Foodmagz, Zomato, dan Qraved.",
+     "recommendation": "Buat profil resmi yang konsisten dan dapatkan sebutan dari media kuliner lokal.",
+     "effort": "High",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Pencarian merek menampilkan foodmo.id"
+    },
+    {
+     "title": "llms.txt tidak ada",
+     "severity": "Info",
+     "description": "Google mengabaikan berkas ini, jadi bukan prioritas.",
+     "recommendation": "Opsional.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Tidak perlu"
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 78,
+   "weight": 5,
+   "what_works": [
+    "Tidak ada gambar tanpa alt di build",
+    "58 dari 60 gambar utama listing live termuat; median 93 KB"
+   ],
+   "findings": [
+    {
+     "title": "Sebagian gambar menumpang Google dan gagal",
+     "severity": "Low",
+     "description": "1 dari 60 gambar utama sampel di-hotlink dari lh3.googleusercontent.com dan membalas 403.",
+     "recommendation": "Pindahkan semua gambar hotlink ke R2.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Tidak ada src googleusercontent.com di listing"
+    },
+    {
+     "title": "og:image kosong",
+     "severity": "Low",
+     "description": "11 dari 120 listing live tidak punya og:image. Fallback sudah ada di kode lokal.",
+     "recommendation": "Ikut ter-deploy bersama perubahan lokal.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "og:image ada di semua listing"
+    }
+   ]
+  }
+ ],
+ "keyword_opportunities": {
+  "data_source": "WebSearch",
+  "note": "Volume dan kesulitan tidak terukur.",
+  "items": [
+   {
+    "keyword": "bakso enak di semarang",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not in top results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/semarang/bakso"
+   },
+   {
+    "keyword": "tempat makan di jember",
+    "cluster": "Kota",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not in top results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/jember"
+   },
+   {
+    "keyword": "tempat makan baru surabaya desember 2026",
+    "cluster": "Pembukaan baru",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not in top results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/blog/tempat-makan-baru-di-surabaya-desember-2026-ing-madya-dan-yoshinoya-galaxy-mall"
+   },
+   {
+    "keyword": "kedai kopi di medan buka 24 jam",
+    "cluster": "Jam buka",
+    "intent": "Commercial",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not in top results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/medan/kedai-kopi"
+   },
+   {
+    "keyword": "foodmo",
+    "cluster": "Merek",
+    "intent": "Navigational",
+    "est_difficulty": "Medium (SERP-inferred)",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not in top results (WebSearch)",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/"
+   },
+   {
+    "keyword": "bakso di jakarta",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/jakarta/bakso"
+   },
+   {
+    "keyword": "nasi goreng di jakarta",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/jakarta/nasi-goreng"
+   },
+   {
+    "keyword": "kedai kopi di jakarta selatan",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/jakarta-selatan/kedai-kopi"
+   },
+   {
+    "keyword": "cafe di yogyakarta",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "Medium",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/yogyakarta/kafe"
+   },
+   {
+    "keyword": "cafe di depok",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/depok/kafe"
+   },
+   {
+    "keyword": "kedai kopi di solo",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/solo/kedai-kopi"
+   },
+   {
+    "keyword": "restoran bakso di lumajang",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/lumajang/restoran-bakso"
+   },
+   {
+    "keyword": "restoran bakso di probolinggo",
+    "cluster": "Kategori × kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/probolinggo/restoran-bakso"
+   },
+   {
+    "keyword": "kuliner kulon progo",
+    "cluster": "Kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/kulon-progo"
+   },
+   {
+    "keyword": "kuliner situbondo",
+    "cluster": "Kota",
+    "intent": "Commercial",
+    "est_difficulty": "Not assessed",
+    "opportunity": "High",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "current_ranking": "Not tested in this audit",
+    "serp_features": [],
+    "recommended_action": "Optimize existing URL",
+    "target_url": "https://www.foodmo.id/kota/situbondo"
+   }
+  ]
+ },
+ "paa_and_questions": {
+  "data_source": "Question-mining fallback (live Google PAA box hidden in WebSearch)",
+  "items": [
+   {
+    "question": "Bakso apa yang enak di Semarang?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": true,
+    "target_url": "https://www.foodmo.id/kota/semarang/bakso",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "Kedai kopi mana di Medan yang buka 24 jam?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": false,
+    "target_url": "https://www.foodmo.id/kota/medan/kedai-kopi",
+    "serp_format": "Direct answer block"
+   },
+   {
+    "question": "Tempat makan apa yang baru buka di Surabaya?",
+    "source_type": "inferred_question",
+    "intent": "Commercial",
+    "funnel_stage": "BOFU",
+    "answered_on_site": true,
+    "target_url": "https://www.foodmo.id/blog/tempat-makan-baru-di-surabaya-desember-2026-ing-madya-dan-yoshinoya-galaxy-mall",
+    "serp_format": "Direct answer block"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Domain yang berulang di 4 SERP non-merek",
+  "competitors": [
+   "jawapos.com",
+   "grab.com",
+   "wanderlog.com"
+  ],
+  "dimensions": [
+   {
+    "dimension": "Format halaman kota × makanan",
+    "your_site": "Daftar 10 teratas + grid, 236 halaman",
+    "competitors": "Artikel listicle bertanggal, jam buka per tempat",
+    "winner": "Competitors"
+   },
+   {
+    "dimension": "Cakupan tempat",
+    "your_site": "5.333 listing",
+    "competitors": "Umumnya 3-16 tempat per artikel",
+    "winner": "foodmo.id"
+   }
+  ]
+ },
+ "content_gaps": [
+  {
+   "topic": "Halaman \"tempat makan baru\" bulanan per kota",
+   "gap_type": "Thin coverage",
+   "funnel_stage": "MOFU",
+   "why_it_matters": "Hasil teratas adalah daftar bulanan What's New Indonesia; FoodMo punya data pembukaan baru",
+   "recommended_format": "Guide",
+   "priority": "High",
+   "effort": "Medium"
+  },
+  {
+   "topic": "Filter jam: buka 24 jam per kota",
+   "gap_type": "Missing page",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "Dikuasai Popmama dan JawaPos; butuh data jam yang lengkap",
+   "recommended_format": "Guide",
+   "priority": "Medium",
+   "effort": "High"
+  },
+  {
+   "topic": "Harga dan menu di listing",
+   "gap_type": "Missing proof",
+   "funnel_stage": "BOFU",
+   "why_it_matters": "Hanya 227 dari 5.199 listing build punya kisaran harga; artikel Grab menampilkan jam dan cara pesan",
+   "recommended_format": "Guide",
+   "priority": "High",
+   "effort": "High"
+  }
+ ],
+ "ai_readiness": {
+  "summary": "Crawler pencarian AI diizinkan; hambatannya pengenalan merek.",
+  "score": 74,
+  "llms_txt": "Missing",
+  "crawlers": {
+   "OAI-SearchBot": 200,
+   "ChatGPT-User": 200,
+   "PerplexityBot": 200,
+   "Claude-SearchBot": 200,
+   "GPTBot": 403
+  }
+ },
+ "assistant_visibility": {
+  "tested_date": "2026-12-23",
+  "recheck_date": "2027-01-22",
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Snapshot indikatif, bukan hasil Google Indonesia.",
+  "queries": [
+   {
+    "query": "site:foodmo.id",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   },
+   {
+    "query": "FoodMo direktori restoran cafe warung makan Indonesia foodmo.id",
+    "query_type": "Brand",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   },
+   {
+    "query": "bakso enak di Semarang rekomendasi alamat jam buka",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   },
+   {
+    "query": "tempat makan di Jember rekomendasi 2026",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   },
+   {
+    "query": "tempat makan baru Surabaya Desember 2026",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   },
+   {
+    "query": "kedai kopi di Medan buka 24 jam wifi",
+    "query_type": "Category",
+    "appeared": false,
+    "domain_cited": false,
+    "sources_cited": [],
+    "factual_errors": "None"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "canonical_name": "FoodMo",
+  "alternate_names": [
+   "Foodmo",
+   "Tim Foodmo"
+  ],
+  "profiles": [],
+  "fact_contradictions": []
+ },
+ "fix_kit": {
+  "fixes_dir": "fixes/",
+  "unconfirmed_facts": [
+   "TO CONFIRM: URL profil media sosial resmi FoodMo",
+   "TO CONFIRM: nama editor asli",
+   "TO CONFIRM: slug pengganti untuk Warung Makan"
+  ],
+  "files": [
+   {
+    "filename": "01-deploy-dan-rute.md",
+    "type": "md",
+    "title": "Langkah deploy dan rute paginasi",
+    "target": "Codebase",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "02-reset-metatitle.sql",
+    "type": "txt",
+    "title": "Reset metaTitle massal",
+    "target": "SQLite VPS",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "03-headers.txt",
+    "type": "txt",
+    "title": "Header keamanan",
+    "target": "public/_headers",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   },
+   {
+    "filename": "04-titles-and-descriptions.csv",
+    "type": "csv",
+    "title": "Contoh judul pengganti",
+    "target": "Listing",
+    "impact": "High",
+    "effort": "Low",
+    "ready_to_paste": false
+   }
+  ]
+ },
+ "limitations": [
+  "Tidak ada akses GSC, GA4, CrUX, Bing, atau DataForSEO: trafik, indeks, dan CWV lapangan tidak terukur.",
+  "Crawl live berhenti di 111 dari maksimum 300 halaman; cakupan penuh berasal dari 6.872 file build lokal 21 Desember, ditambah sampel live.",
+  "WebSearch bukan google.co.id; posisi hanya indikasi.",
+  "Lighthouse dijalankan sekali per halaman di mesin yang kelebihan beban; hanya bobot dan CLS yang layak dipakai.",
+  "Backlink tidak dinilai: Common Crawl tidak memberi hasil dalam batas waktu.",
+  "Audit dikerjakan langsung tanpa subagent spesialis karena beban mesin; analisis SXO/persona tidak dilakukan."
+ ],
+ "recheck": {
+  "target_date": "2027-01-22",
+  "checks": [
+   "Ulangi 6 kueri pencarian",
+   "Sampel 120 listing: aggregateRating 0, janji Jam Buka kosong 0",
+   "/kota/jakarta/bakso/halaman/2 membalas 200",
+   "GSC Pages: jumlah terindeks naik"
+  ]
+ },
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     "Perbaiki tiga tautan CategoryQuickLinks",
+     "Tarik DB VPS, lalu deploy perubahan lokal",
+     "Kosongkan metaTitle massal",
+     "Tambah rute paginasi kota × kategori",
+     "Pasang Search Console"
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     "openingHoursSpecification",
+     "lastmod sitemap dari listing",
+     "Peta dimuat saat diklik",
+     "Koreksi pemetaan kota"
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     "Isi jam, harga, menu untuk 300 listing teratas",
+     "Halaman pembukaan baru bulanan per kota",
+     "Profil resmi dan sebutan media"
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     "Cek GSC Pages mingguan",
+     "Ulangi audit 2027-01-22"
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/",
+  "fixes_dir": "fixes/"
+ }
+}

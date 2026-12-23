@@ -11,6 +11,23 @@ export function siteUrl(path = ''): string {
   return `${base.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
+/**
+ * Cleans a stored listing title: drops a trailing "| Foodmo" (the layout already
+ * appends the brand) and, when the page shows no hours, the "Jam Buka" promise.
+ */
+export function cleanListingTitle(title: string, hasHours: boolean): string {
+  let t = title.replace(/\s*[|·–—-]\s*foodmo\s*$/i, '').trim();
+  if (!hasHours) {
+    t = t
+      .replace(/,\s*Jam Buka\s*(?=&)/gi, ' ')
+      .replace(/,\s*([^,&:]+?)\s*&\s*Jam Buka\b/gi, ' & $1')
+      .replace(/\s*&\s*Jam Buka\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+  return t;
+}
+
 export function buildMetadata(input: {
   title: string;
   description?: string;
@@ -21,7 +38,7 @@ export function buildMetadata(input: {
 }): Metadata {
   const description = input.description ?? SITE_DESCRIPTION;
   const url = siteUrl(input.path ?? '/');
-  const image = input.image;
+  const image = input.image || siteUrl('/og-image.png');
   return {
     title: input.title,
     description,
@@ -33,13 +50,13 @@ export function buildMetadata(input: {
       url,
       siteName: SITE_NAME,
       type: input.type ?? 'website',
-      images: image ? [{ url: image }] : undefined,
+      images: [{ url: image }],
     },
     twitter: {
-      card: image ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: input.title,
       description,
-      images: image ? [image] : undefined,
+      images: [image],
     },
   };
 }
