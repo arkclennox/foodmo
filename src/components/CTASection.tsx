@@ -17,7 +17,7 @@ export function CTASection() {
             apa pun, sekarang atau nanti saat tamunya datang.
           </p>
           <div>
-            <Link prefetch={false} href="/contact" className="tombol-utama">
+            <Link prefetch={false} href="/untuk-restoran" className="tombol-utama">
               Daftarkan tempatmu
             </Link>
           </div>

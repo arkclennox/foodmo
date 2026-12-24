@@ -49,8 +49,15 @@ export default function ContactPage() {
           <div className="py-5">
             <div className="mb-1 font-medium">Kerja Sama</div>
             <p className="text-[15px] text-redup">
-              Terbuka untuk kerja sama konten dan pemasangan iklan kuliner yang relevan. Mendaftarkan
-              tempat makan selalu gratis.
+              Terbuka untuk kerja sama konten dan pemasangan iklan kuliner yang relevan. {' '}
+              <Link
+                prefetch={false}
+                href="/untuk-restoran"
+                className="font-medium underline underline-offset-4 transition-colors hover:text-aksen"
+              >
+                Mendaftarkan tempat makan
+              </Link>{' '}
+              selalu gratis.
             </p>
           </div>
           <div className="py-5">

@@ -92,6 +92,11 @@ export default async function PetaSitusPage() {
                 Blog Kuliner
               </Link>
             </li>
+            <li>
+              <Link prefetch={false} href="/untuk-restoran" className="inline-block py-1.5 transition-colors hover:text-aksen">
+                Untuk Restoran
+              </Link>
+            </li>
           </ul>
         </section>
 

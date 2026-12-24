@@ -13,12 +13,18 @@ const COLUMNS = [
     ],
   },
   {
+    title: 'Pemilik usaha',
+    links: [
+      { href: '/untuk-restoran', label: 'Daftarkan gratis' },
+      { href: '/koreksi-data', label: 'Koreksi data' },
+    ],
+  },
+  {
     title: 'Foodmo',
     links: [
       { href: '/about', label: 'Tentang' },
       { href: '/contact', label: 'Kontak' },
       { href: '/editorial', label: 'Pedoman editorial' },
-      { href: '/koreksi-data', label: 'Koreksi data' },
     ],
   },
   {
@@ -44,7 +50,7 @@ export function Footer() {
             hello@foodmo.id
           </a>
         </div>
-        <div className="grid flex-[999_1_480px] grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3">
+        <div className="grid flex-[999_1_480px] grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
           {COLUMNS.map((column) => (
             <div key={column.title}>
               <p className="mb-1 text-[15px] font-medium">{column.title}</p>

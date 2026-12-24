@@ -8,6 +8,7 @@ const NAV = [
   { href: '/kota', label: 'Kota' },
   { href: '/kategori', label: 'Kategori' },
   { href: '/blog', label: 'Blog' },
+  { href: '/untuk-restoran', label: 'Untuk Restoran' },
 ];
 
 export function Header() {

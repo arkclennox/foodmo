@@ -10,6 +10,7 @@ const STATIC_PAGES: UrlEntry[] = [
   { loc: '/kota', priority: 0.8, changefreq: 'weekly' },
   { loc: '/kategori', priority: 0.8, changefreq: 'weekly' },
   { loc: '/blog', priority: 0.8, changefreq: 'weekly' },
+  { loc: '/untuk-restoran', priority: 0.7, changefreq: 'monthly' },
   { loc: '/peta-situs', priority: 0.5, changefreq: 'monthly' },
   { loc: '/about', priority: 0.5, changefreq: 'yearly' },
   { loc: '/contact', priority: 0.5, changefreq: 'yearly' },
