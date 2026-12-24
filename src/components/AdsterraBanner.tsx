@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ADSTERRA, type BannerUnit } from '@/lib/ads';
+import { ADS_ENABLED, ADSTERRA, type BannerUnit } from '@/lib/ads';
 
 /** Tailwind's `lg` breakpoint: below it the listing sidebar stacks under the content. */
 const LG_MIN_WIDTH = 1024;
@@ -28,7 +28,7 @@ export function AdsterraBanner({
   useEffect(() => {
     setShow(!mobileOnly || window.innerWidth < LG_MIN_WIDTH);
   }, [mobileOnly]);
-  if (!key || !src) return null;
+  if (!ADS_ENABLED || !key || !src) return null;
 
   const srcDoc = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body><script>atOptions={'key':${JSON.stringify(key)},'format':'iframe','height':${height},'width':${width},'params':{}};</script><script src=${JSON.stringify(src)}></script></body></html>`;
 

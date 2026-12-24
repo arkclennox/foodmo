@@ -1,4 +1,10 @@
 /**
+ * Master switch. While false, no ad slot is rendered and no page contacts the
+ * ad network. Off since 24 Dec 2026: the network was serving gambling ads.
+ */
+export const ADS_ENABLED: boolean = false;
+
+/**
  * Adsterra ad units, copied from each unit's code in the Adsterra dashboard
  * (Websites → foodmo.id → Get code). Leave a key empty to hide that slot
  * everywhere.

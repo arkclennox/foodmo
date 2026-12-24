@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { ADSTERRA } from '@/lib/ads';
+import { ADS_ENABLED, ADSTERRA } from '@/lib/ads';
 
 /**
  * Adsterra native banner. Its script fills `#container-<key>`, so use at most
@@ -14,7 +14,7 @@ export function AdsterraNative({ className = '' }: { className?: string }) {
 
   useEffect(() => {
     const el = slot.current;
-    if (!el || !key || !src) return;
+    if (!ADS_ENABLED || !el || !key || !src) return;
     const script = document.createElement('script');
     script.async = true;
     script.setAttribute('data-cfasync', 'false');
@@ -27,7 +27,7 @@ export function AdsterraNative({ className = '' }: { className?: string }) {
     };
   }, [key, src]);
 
-  if (!key || !src) return null;
+  if (!ADS_ENABLED || !key || !src) return null;
   return (
     <div className={className}>
       <span className="mb-1 block text-[10px] uppercase tracking-wide text-black/40">Iklan</span>
