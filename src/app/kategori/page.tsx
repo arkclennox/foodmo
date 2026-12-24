@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
 import { prisma } from '@/lib/db';
+import { getHomepageCategories, listCitiesBySize } from '@/lib/queries';
 import { buildMetadata } from '@/lib/seo';
+import { titleCase } from '@/lib/text';
 import { unstable_cache } from 'next/cache';
 
 export const revalidate = 86400; // 1 hari
@@ -28,51 +32,101 @@ const getCategoriesWithCount = unstable_cache(
   { revalidate: 86400, tags: ['categories', 'listings', 'listings-list'] },
 );
 
+const PILIH =
+  'max-w-full cursor-pointer [field-sizing:content] truncate border-0 border-b-[3px] border-aksen bg-navy p-0 font-judul font-semibold text-white focus-visible:outline-white';
+
 export default async function KategoriIndexPage() {
-  const categories = await getCategoriesWithCount();
-  const totalCategories = categories.length;
-  const totalListings = categories.reduce((sum, c) => sum + c._count.listings, 0);
+  const [categories, tiles, cities] = await Promise.all([
+    getCategoriesWithCount(),
+    getHomepageCategories(),
+    listCitiesBySize(),
+  ]);
 
   return (
-    <div className="section py-8">
-      <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Kategori' }]} />
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold text-black">Jelajahi Berdasarkan Kategori</h1>
-        <p className="mt-2 max-w-3xl text-black/70">
-          Pilih kategori tempat makan yang sedang kamu cari — mulai dari warung legendaris,
-          cafe nyaman untuk kerja, hingga restoran untuk acara keluarga.
-        </p>
-        <p className="mt-1 text-sm text-black/60">
-          {totalCategories} kategori · {totalListings.toLocaleString('id-ID')} tempat makan
-        </p>
-      </header>
-
-      {categories.length === 0 ? (
-        <div className="card px-6 py-16 text-center">
-          <p className="text-black/70">
-            Belum ada kategori yang aktif. Cek kembali sebentar lagi.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map((c) => (
-            <Link prefetch={false}
-              key={c.slug}
-              href={`/kategori/${c.slug}`}
-              className="card flex flex-col gap-1 p-4 transition hover:border-navy"
-            >
-              <span className="text-xs uppercase tracking-wide text-black/50">Kategori</span>
-              <span className="text-base font-semibold text-black">{c.name}</span>
-              <span className="text-xs text-black/60">
-                {c._count.listings.toLocaleString('id-ID')} tempat makan
+    <>
+      <div className="wadah pt-5">
+        <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Kategori' }]} />
+        <KepalaHalaman
+          label={`Kategori · ${categories.length.toLocaleString('id-ID')} pilihan`}
+          title="Lagi pengin makan apa?"
+        >
+          <p>Mulai dari jenis tempat atau makanannya. Kotanya bisa dipilih belakangan.</p>
+        </KepalaHalaman>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-y-10 lg:grid-cols-3">
+          {tiles.map((c, i) => (
+            <Link prefetch={false} key={c.slug} href={`/kategori/${c.slug}`} className="group min-w-0 max-lg:[&:nth-child(9)]:hidden">
+              <div className="relative aspect-[4/3] overflow-hidden bg-chip">
+                {c.image && (
+                  <Image
+                    src={c.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 430px"
+                    className="object-cover"
+                    priority={i === 0}
+                  />
+                )}
+              </div>
+              <span className="mt-3 block font-judul text-[clamp(23px,2.56vw,33px)] font-semibold leading-tight transition-colors group-hover:text-aksen">
+                {titleCase(c.name)}
               </span>
               {c.description && (
-                <span className="mt-1 line-clamp-2 text-xs text-black/60">{c.description}</span>
+                <span className="mt-1 line-clamp-2 text-[15px] text-redup md:text-base">{c.description}</span>
               )}
             </Link>
           ))}
         </div>
-      )}
-    </div>
+      </div>
+
+      <section className="mt-bagian bg-navy text-white">
+        <form action="/tempat-makan" method="get" className="wadah py-[clamp(56px,7vw,104px)]">
+          <h2 className="sr-only">Cari kategori di kotamu</h2>
+          <div className="flex flex-wrap items-baseline gap-x-[0.25em] gap-y-2 font-judul text-[clamp(40px,7vw,96px)] font-semibold leading-[1.15] tracking-[-0.015em]">
+            <span>Cari</span>
+            <select name="category" aria-label="Kategori" defaultValue="restoran" className={PILIH}>
+              {categories.map((c) => (
+                <option key={c.slug} value={c.slug} className="font-sans text-base">
+                  {titleCase(c.name)}
+                </option>
+              ))}
+            </select>
+            <span>di</span>
+            <select name="city" aria-label="Kota" defaultValue="jakarta" className={PILIH}>
+              {cities.map((c) => (
+                <option key={c.slug} value={c.slug} className="font-sans text-base">
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="tombol-utama mt-9 focus-visible:outline-white">
+            Lihat tempatnya
+          </button>
+        </form>
+      </section>
+
+      <section className="wadah pt-bagian">
+        <h2 className="judul-2 mb-7">Semua kategori</h2>
+        <ul className="grid grid-cols-2 gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+          {categories.map((c) => (
+            <li key={c.slug} className="min-w-0 border-t border-garis">
+              <Link
+                prefetch={false}
+                href={`/kategori/${c.slug}`}
+                className="group flex min-h-[52px] items-baseline justify-between gap-3 py-3.5"
+              >
+                <span className="min-w-0 break-words font-medium transition-colors group-hover:text-aksen">
+                  {titleCase(c.name)}
+                </span>
+                <span className="text-sm text-redup">
+                  {c._count.listings.toLocaleString('id-ID')}
+                  <span className="sr-only"> tempat makan</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

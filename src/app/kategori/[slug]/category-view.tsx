@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import { ArticleCard } from '@/components/ArticleCard';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { Directory } from '@/components/Directory';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
+import { TautanChip } from '@/components/TautanChip';
 import { prisma } from '@/lib/db';
-import { listCities, listFacilities, listListings } from '@/lib/queries';
+import {
+  getHomepageCategories,
+  listCities,
+  listCityCategoryPairs,
+  listFacilities,
+  listListings,
+} from '@/lib/queries';
 import { DEFAULT_PAGE_SIZE, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
 import { toCardData } from '@/lib/listing-index';
 import { buildMetadata } from '@/lib/seo';
@@ -41,18 +49,24 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
   if (!category) notFound();
 
 
-  const [cities, facilities, result, relatedArticles] = await Promise.all([
+  const [cities, facilities, result, pairs, tiles, relatedArticles] = await Promise.all([
     listCities(),
     listFacilities(),
     listListings({ categorySlug: slug, sort: 'photo', page, limit: DEFAULT_PAGE_SIZE }),
+    listCityCategoryPairs(THIN_CONTENT_THRESHOLDS.cityCategoryMinListings),
+    getHomepageCategories(),
     prisma.article.findMany({
       where: { status: 'published', category: { slug } },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
       take: 3,
+      include: { category: { select: { name: true, slug: true } } },
     }),
   ]);
 
 
+  const catName = titleCase(category.name);
+  // Sorted by size, so the first few are the cities people look for most.
+  const perKota = pairs.filter((p) => p.categorySlug === slug);
   const breadcrumbs = breadcrumbSchema([
     { name: 'Beranda', url: '/' },
     { name: 'Kategori', url: '/kategori' },
@@ -60,7 +74,7 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
   ]);
 
   return (
-    <div className="section py-8">
+    <div className="wadah pt-5">
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
@@ -73,12 +87,9 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
           { label: titleCase(category.name) },
         ]}
       />
-      <header className="mb-6">
-        <h1 className="text-3xl font-semibold text-black">Kategori: {titleCase(category.name)}</h1>
-        {category.description && (
-          <p className="mt-2 max-w-3xl text-black/70">{category.description}</p>
-        )}
-      </header>
+      <KepalaHalaman label="Kategori" title={catName}>
+        {category.description && <p>{category.description}</p>}
+      </KepalaHalaman>
       <Directory
         options={{
           basePath: `/kategori/${slug}`,
@@ -87,6 +98,7 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
           cities: cities.map((c) => ({ slug: c.slug, name: c.name })),
           facilities,
           hideCategory: true,
+          tabKota: perKota.slice(0, 4).map((p) => ({ slug: p.citySlug, name: p.cityName })),
         }}
         initial={{
           items: result.items.map(toCardData),
@@ -96,26 +108,39 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
         pageSize={DEFAULT_PAGE_SIZE}
         initialPage={page}
       />
-      {relatedArticles.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-3 text-xl font-semibold text-black">
-            Artikel terkait kategori
-          </h2>
-          <ul className="space-y-2">
-            {relatedArticles.map((a) => (
-              <li key={a.id}>
-                <Link prefetch={false}
-                  href={`/blog/${a.slug}`}
-                  className="flex items-center justify-between border border-border bg-white p-4 transition hover:border-navy"
-                >
-                  <span className="font-medium text-black">{a.title}</span>
-                  <span className="text-sm text-navy">Baca →</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      {perKota.length > 0 && (
+        <section className="pt-bagian">
+          <h2 className="judul-2 mb-6">{catName} per kota</h2>
+          <TautanChip
+            items={perKota.slice(0, 16).map((p) => ({
+              href: `/kota/${p.citySlug}/${slug}`,
+              label: p.cityName,
+              count: p.count,
+            }))}
+          />
         </section>
       )}
+      {relatedArticles.length > 0 && (
+        <section className="pt-bagian">
+          <h2 className="judul-2 mb-7">Bacaan soal {catName.toLowerCase()}</h2>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedArticles.map((a) => (
+              <ArticleCard key={a.id} article={a} />
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="pt-bagian">
+        <h2 className="judul-3 mb-4">Kategori lain</h2>
+        <TautanChip
+          items={[
+            ...tiles
+              .filter((c) => c.slug !== slug)
+              .map((c) => ({ href: `/kategori/${c.slug}`, label: titleCase(c.name) })),
+            { href: '/kategori', label: 'Semua kategori' },
+          ]}
+        />
+      </section>
     </div>
   );
 }

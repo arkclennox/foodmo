@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { Directory } from '@/components/Directory';
 import { AdsterraBanner } from '@/components/AdsterraBanner';
 import { AdsterraNative } from '@/components/AdsterraNative';
-import { MapPinIcon, StarIcon } from '@/components/icons';
+import { DaftarPeringkat } from '@/components/DaftarPeringkat';
+import { KepalaHalaman } from '@/components/KepalaHalaman';
+import { TautanChip } from '@/components/TautanChip';
 import { prisma } from '@/lib/db';
 import {
   listCityPopularCategories,
@@ -14,10 +15,9 @@ import {
 } from '@/lib/queries';
 import {
   DEFAULT_PAGE_SIZE,
-  PRICE_RANGE_LABEL,
   THIN_CONTENT_THRESHOLDS,
 } from '@/lib/constants';
-import { summarizeHours } from '@/lib/opening-hours';
+import { provinsiKota } from '@/lib/provinsi';
 import { toCardData } from '@/lib/listing-index';
 import { buildMetadata, siteUrl } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
@@ -107,7 +107,7 @@ export async function CityCategoryPageView({
             rating: true,
             priceRange: true,
             openingHours: true,
-            phone: true,
+            featuredImageUrl: true,
           },
         })
       : Promise.resolve([]),
@@ -117,6 +117,7 @@ export async function CityCategoryPageView({
   if (result.items.length === 0) notFound();
 
   const catName = titleCase(category.name);
+  const provinsi = provinsiKota(city);
   const countText = result.total.toLocaleString('id-ID');
   const siblingCategories = otherCategories.filter((c) => c.slug !== category.slug).slice(0, 10);
 
@@ -141,7 +142,7 @@ export async function CityCategoryPageView({
   };
 
   return (
-    <div className="section py-8">
+    <div className="wadah pt-5">
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
@@ -163,95 +164,32 @@ export async function CityCategoryPageView({
         ]}
       />
 
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold text-black sm:text-4xl">
-          {catName} di {city.name}
-          {city.province ? `, ${city.province}` : ''}
-        </h1>
-        <p className="mt-2 max-w-3xl text-black/70">
-          Menampilkan {countText} tempat {catName.toLowerCase()} di {city.name} lengkap dengan
-          alamat, kontak, dan peta lokasi. Cek ulang jam operasional dan harga langsung ke pemilik
-          sebelum berkunjung.
+      <KepalaHalaman
+        label={provinsi && provinsi !== city.name ? `${city.name} · ${provinsi}` : city.name}
+        title={`${catName} di ${city.name}`}
+      >
+        <p>
+          {countText} tempat {catName.toLowerCase()} di {city.name}, lengkap dengan alamat, kontak, dan
+          petanya. Cek lagi jam buka dan harganya sebelum berangkat.
         </p>
-      </header>
+      </KepalaHalaman>
 
       {topList.length > 0 && (
-        <section className="mb-10">
-          <h2 className="mb-4 text-xl font-semibold text-black">
+        <section>
+          <h2 className="judul-2 mb-7">
             {topList.length < result.total
-              ? `${topList.length} Pilihan ${catName} di ${city.name}`
+              ? `${topList.length} pilihan ${catName} di ${city.name}`
               : `Daftar ${catName} di ${city.name}`}
           </h2>
-          <ol className="space-y-4">
-            {topList.map((item, idx) => {
-              const hoursText = summarizeHours(item.openingHours);
-              const priceLabel = item.priceRange
-                ? PRICE_RANGE_LABEL[item.priceRange] ?? item.priceRange
-                : null;
-              const summary = (item.shortDescription || item.description || '')
-                .replace(/\s+/g, ' ')
-                .trim()
-                .slice(0, 180);
-
-              return (
-                <li key={item.id} className="card p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-black">
-                      <Link
-                        prefetch={false}
-                        href={`/tempat-makan/${item.slug}`}
-                        className="hover:text-navy hover:underline"
-                      >
-                        {idx + 1}. {item.name}
-                      </Link>
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {item.rating > 0 && (
-                        <span className="inline-flex items-center gap-1 bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
-                          <StarIcon className="h-3 w-3 fill-current" />
-                          {item.rating.toFixed(1)}
-                        </span>
-                      )}
-                      {priceLabel && <span className="badge-outline">Harga: {priceLabel}</span>}
-                    </div>
-                  </div>
-                  <div className="mt-2 flex items-start gap-2 text-sm text-black/70">
-                    <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-navy" />
-                    <span>{item.address}</span>
-                  </div>
-                  {(hoursText || item.phone) && (
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-black/60">
-                      {hoursText && <span>Jam buka: {hoursText}</span>}
-                      {item.phone && <span>Telepon: {item.phone}</span>}
-                    </div>
-                  )}
-                  {summary && (
-                    <p className="mt-2 text-sm text-black/75">
-                      {summary}
-                      {summary.length >= 180 ? '…' : ''}
-                    </p>
-                  )}
-                  <div className="mt-3">
-                    <Link
-                      prefetch={false}
-                      href={`/tempat-makan/${item.slug}`}
-                      className="text-sm font-medium text-navy hover:underline"
-                    >
-                      Lihat detail & peta →
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <DaftarPeringkat items={topList} />
         </section>
       )}
 
       <AdsterraBanner className="my-8" />
 
-      <section className="mb-10">
-        <h2 className="mb-4 text-xl font-semibold text-black">
-          Semua {catName} di {city.name} ({countText})
+      <section className={page === 1 ? 'pt-bagian' : undefined}>
+        <h2 className="judul-2 mb-6">
+          Semua {catName} di {city.name}
         </h2>
         <Directory
           options={{
@@ -276,29 +214,18 @@ export async function CityCategoryPageView({
       <AdsterraNative className="my-10" />
 
       {siblingCategories.length > 0 && (
-        <section className="mt-10 border-t border-border pt-8">
-          <h2 className="mb-3 text-lg font-semibold text-black">
-            Kategori kuliner lainnya di {city.name}
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {siblingCategories.map((c) => (
-              <Link
-                prefetch={false}
-                key={c.slug}
-                href={`/kota/${city.slug}/${c.slug}`}
-                className="badge-outline hover:border-navy hover:text-navy"
-              >
-                {titleCase(c.name)} ({c.count})
-              </Link>
-            ))}
-            <Link
-              prefetch={false}
-              href={`/kota/${city.slug}`}
-              className="badge hover:opacity-90"
-            >
-              Semua kuliner di {city.name} →
-            </Link>
-          </div>
+        <section className="pt-bagian">
+          <h2 className="judul-2 mb-6">Yang lain di {city.name}</h2>
+          <TautanChip
+            items={[
+              ...siblingCategories.map((c) => ({
+                href: `/kota/${city.slug}/${c.slug}`,
+                label: titleCase(c.name),
+                count: c.count,
+              })),
+              { href: `/kota/${city.slug}`, label: `Semua kuliner di ${city.name}` },
+            ]}
+          />
         </section>
       )}
     </div>

@@ -66,3 +66,24 @@ export function summarizeHours(raw: string | null | undefined): string | null {
   }
   return first.label ? `${first.label} ${first.hours}` : first.hours;
 }
+
+/** Opening ranges in minutes for Sunday..Saturday; null = not known. */
+export type JamPerHari = Array<Array<[buka: number, tutup: number]> | null>;
+
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+export function jamPerHari(raw: string | null | undefined): JamPerHari {
+  const rows = parseOpeningHours(raw);
+  return HARI.map((hari) => {
+    const teks = rows.find((r) => r.label === hari)?.hours;
+    const rentang = [...(teks ?? '').matchAll(/(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})/g)].map(
+      ([, a, b, c, d]): [number, number] => {
+        const buka = Number(a) * 60 + Number(b);
+        const tutup = Number(c) * 60 + Number(d);
+        // Closing at or before the opening time means after midnight.
+        return [buka, tutup > buka ? tutup : tutup + 24 * 60];
+      },
+    );
+    return rentang.length > 0 ? rentang : null;
+  });
+}

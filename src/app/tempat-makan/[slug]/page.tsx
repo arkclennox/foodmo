@@ -1,25 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ArticleCard } from '@/components/ArticleCard';
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { BagikanTombol } from '@/components/BagikanTombol';
+import { GaleriTempat } from '@/components/GaleriTempat';
 import { ListingCard } from '@/components/ListingCard';
-import { ImageGallery } from '@/components/ImageGallery';
-import {
-  ClockIcon,
-  GlobeIcon,
-  GoogleMapsIcon,
-  InstagramIcon,
-  MapPinIcon,
-  PhoneIcon,
-  ShopeeFoodIcon,
-  StarIcon,
-  TiktokIcon,
-  WhatsappIcon,
-} from '@/components/icons';
+import { PesanMeja } from '@/components/PesanMeja';
+import { PetaTempat, googleMapsHref } from '@/components/PetaTempat';
 import { findListingBySlug, listRelatedListings } from '@/lib/queries';
 import { PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
-import { parseOpeningHours } from '@/lib/opening-hours';
+import { jamPerHari, parseOpeningHours, summarizeHours } from '@/lib/opening-hours';
+import { nomorWhatsapp } from '@/lib/whatsapp';
 import { buildMetadata, siteUrl, cleanListingTitle } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import {
@@ -82,6 +74,9 @@ export async function generateMetadata({
   });
 }
 
+const JUDUL = 'judul-2 !text-[clamp(32px,2.82vw,39px)] mb-5';
+const TAUTAN = 'font-medium underline underline-offset-4 transition-colors hover:text-aksen';
+
 export default async function ListingDetailPage({
   params,
 }: {
@@ -105,6 +100,7 @@ export default async function ListingDetailPage({
       },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
       take: 3,
+      include: { category: { select: { name: true, slug: true } } },
     }),
     listing.cityId && listing.categoryId
       ? prisma.listing.count({
@@ -158,273 +154,296 @@ export default async function ListingDetailPage({
     priceRange: listing.priceRange || undefined,
   };
 
+  // The main photo is often stored twice, in /featured/ and /gallery/, under the same file name.
+  const fileName = (url: string) => url.slice(url.lastIndexOf('/') + 1);
+  const images = [listing.featuredImageUrl, ...listing.galleryImagesList]
+    .filter((u): u is string => Boolean(u))
+    .filter((u, i, all) => all.findIndex((v) => fileName(v) === fileName(u)) === i);
+  const paragraphs = listing.description.split(/\n\n+/).filter((p) => p.trim());
+  // Many excerpts are just the cut-off start of the description; those add nothing.
+  const excerpt = listing.shortDescription?.trim() ?? '';
+  const tagline =
+    /[.!?]$/.test(excerpt) && !listing.description.includes(excerpt.slice(0, 40)) ? excerpt : null;
+  const classified = classifyFacilities(listing.facilitiesList);
+  const facilitySections = FACILITY_SECTION_ORDER.filter((cat) => classified[cat].length > 0);
+  const coords: [number, number] | null =
+    listing.latitude != null && listing.longitude != null ? [listing.latitude, listing.longitude] : null;
+  const mapsHref = listing.googleMapsUrl || (coords && googleMapsHref(coords));
+  const whatsapp = nomorWhatsapp(listing.whatsapp);
+  const phoneHref = listing.phone ? `tel:${listing.phone.replace(/[^\d+]/g, '')}` : null;
+  const price = listing.priceRange ? (PRICE_RANGE_LABEL[listing.priceRange] ?? listing.priceRange) : null;
+  const sameHours = summarizeHours(listing.openingHours)?.startsWith('Setiap hari');
+  const links = [
+    ['Telepon', phoneHref, listing.phone],
+    ['WhatsApp', whatsapp && `https://wa.me/${whatsapp}`, 'Kirim pesan'],
+    ['Website', listing.websiteUrl, 'Buka website'],
+    ['Instagram', listing.instagramUrl, 'Lihat Instagram'],
+    ['TikTok', listing.tiktokUrl, 'Lihat TikTok'],
+    ['ShopeeFood', listing.shopeeFoodUrl, 'Pesan di ShopeeFood'],
+  ].filter((row): row is [string, string, string] => Boolean(row[1]));
+  const sections = [
+    paragraphs.length > 0 && ['tentang', 'Tentang'],
+    listing.menuHighlightsList.length > 0 && ['menu', 'Menu'],
+    facilitySections.length > 0 && ['fasilitas', 'Fasilitas'],
+    ['lokasi', coords ? 'Lokasi & peta' : 'Lokasi'],
+    ['kontak', 'Kontak'],
+  ].filter((x): x is [string, string] => Boolean(x));
+  const baris = 'flex justify-between gap-4 border-b border-garis py-[11px]';
+
   return (
-    <div className="section py-8">
-      <Breadcrumb
-        items={[
-          { label: 'Beranda', href: '/' },
-          { label: 'Direktori', href: '/tempat-makan' },
-          ...(listing.city ? [{ label: listing.city.name, href: `/kota/${listing.city.slug}` }] : []),
-          { label: listing.name },
-        ]}
-      />
-      <div className="grid gap-8 lg:grid-cols-[1.4fr,1fr]">
-        <div>
-          <div className="card overflow-hidden">
-            {listing.featuredImageUrl ? (
-              <div className="relative aspect-[16/9] w-full">
-                <Image
-                  src={listing.featuredImageUrl}
-                  alt={listing.name}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            ) : (
-              <div className="flex aspect-[16/9] items-center justify-center bg-soft text-navy">
-                <span className="text-lg font-medium">{listing.name}</span>
-              </div>
+    <>
+      <div className="wadah pt-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 [&>nav]:mb-0">
+          <Breadcrumb
+            items={[
+              { label: 'Beranda', href: '/' },
+              { label: 'Jelajah', href: '/tempat-makan' },
+              ...(listing.city ? [{ label: listing.city.name, href: `/kota/${listing.city.slug}` }] : []),
+              { label: listing.name },
+            ]}
+          />
+          <div className="flex flex-wrap gap-x-[26px]">
+            <BagikanTombol judul={listing.name} />
+            {mapsHref && (
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="tombol-tautan !text-[15px]">
+                Google Maps
+              </a>
             )}
           </div>
-          <div className="mt-6">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              {listing.category && (
-                <Link prefetch={false}
-                  href={`/kategori/${listing.category.slug}`}
-                  className="badge"
-                >
-                  {listing.category.name}
-                </Link>
-              )}
-              {listing.city && (
-                <Link prefetch={false} href={`/kota/${listing.city.slug}`} className="badge-outline">
-                  {listing.city.name}
-                </Link>
-              )}
-              {hasCityCategoryHub && listing.city && listing.category && (
-                <Link
-                  prefetch={false}
-                  href={`/kota/${listing.city.slug}/${listing.category.slug}`}
-                  className="badge-outline hover:border-navy hover:text-navy"
-                >
-                  {listing.category.name} di {listing.city.name}
-                </Link>
-              )}
-              {listing.priceRange && (
-                <span className="badge-outline">
-                  Harga: {PRICE_RANGE_LABEL[listing.priceRange] ?? listing.priceRange}
-                </span>
-              )}
-              {listing.rating > 0 && (
-                <span className="inline-flex items-center gap-1 bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
-                  <StarIcon className="h-3.5 w-3.5 fill-current" />
-                  {listing.rating.toFixed(1)}
-                </span>
-              )}
-            </div>
-            <h1 className="text-3xl font-semibold text-black sm:text-4xl">
-              {listing.name}
-            </h1>
-            <div className="mt-2 flex items-start gap-2 text-black/70">
-              <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
-              <p>{listing.address}</p>
-            </div>
-            <AdsterraBanner unit="mobile320x50" mobileOnly className="mt-4" />
-            <article className="prose prose-navy mt-6 max-w-none text-black/80">
-              {listing.description.split(/\n\n+/).map((para, idx) => (
-                <p key={idx}>{para}</p>
-              ))}
-            </article>
+        </div>
+
+        {images.length > 0 ? (
+          <GaleriTempat images={images} title={listing.name} />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="flex h-[clamp(180px,22vw,300px)] items-end bg-chip p-5 font-judul text-[clamp(32px,5vw,64px)] font-semibold leading-none text-redup md:p-8"
+          >
+            <span className="line-clamp-2">{listing.name}</span>
+          </div>
+        )}
+
+        <div className="mt-9 grid items-start gap-x-[clamp(40px,7vw,104px)] gap-y-12 lg:grid-cols-[minmax(0,1fr),360px]">
+          <div className="flex min-w-0 flex-col gap-16">
+            <header>
+              <p className="mb-3 flex flex-wrap gap-x-3 text-[15px]">
+                {listing.isFeatured && <span className="font-medium text-aksen">Pilihan Editor</span>}
+                {listing.category && (
+                  <Link
+                    prefetch={false}
+                    href={`/kategori/${listing.category.slug}`}
+                    className="text-redup transition-colors hover:text-aksen"
+                  >
+                    {listing.category.name}
+                  </Link>
+                )}
+              </p>
+              <h1
+                className={`judul-1 break-words ${listing.name.length > 24 ? '!text-[clamp(42px,5vw,72px)]' : ''}`}
+              >
+                {listing.name}
+              </h1>
+              {tagline && <p className="mt-3.5 max-w-[660px] text-xl leading-normal text-redup">{tagline}</p>}
+              <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-1 font-medium">
+                {listing.rating > 0 && (
+                  <span>
+                    <span aria-hidden="true" className="text-aksen">
+                      ★
+                    </span>{' '}
+                    <span className="sr-only">Rating </span>
+                    {listing.rating.toFixed(1).replace('.', ',')}
+                  </span>
+                )}
+                {listing.city && (
+                  <Link prefetch={false} href={`/kota/${listing.city.slug}`} className={`py-2.5 ${TAUTAN}`}>
+                    {listing.city.name}
+                  </Link>
+                )}
+                {hasCityCategoryHub && listing.city && listing.category && (
+                  <Link
+                    prefetch={false}
+                    href={`/kota/${listing.city.slug}/${listing.category.slug}`}
+                    className={`py-2.5 ${TAUTAN}`}
+                  >
+                    {listing.category.name} di {listing.city.name}
+                  </Link>
+                )}
+                {price && <span>Harga: {price}</span>}
+              </div>
+              <nav
+                aria-label="Bagian halaman"
+                className="mt-6 flex gap-6 overflow-x-auto whitespace-nowrap border-y border-garis text-[15px] font-medium [scrollbar-width:none]"
+              >
+                {sections.map(([id, label]) => (
+                  <a key={id} href={`#${id}`} className="py-3.5 transition-colors hover:text-aksen">
+                    {label}
+                  </a>
+                ))}
+              </nav>
+            </header>
+
+            <AdsterraBanner unit="mobile320x50" mobileOnly />
+
+            {paragraphs.length > 0 && (
+              <section id="tentang" className="scroll-mt-5">
+                <h2 className={JUDUL}>Tentang tempat ini</h2>
+                <div className="max-w-[660px] space-y-4">
+                  {paragraphs.map((para, idx) => (
+                    <p key={idx} className={idx === 0 ? 'text-[19px] leading-[1.55]' : 'text-redup'}>
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {listing.menuHighlightsList.length > 0 && (
-              <section className="mt-8">
-                <h2 className="mb-3 text-xl font-semibold text-black">Menu unggulan</h2>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {listing.menuHighlightsList.map((item) => (
-                    <li
-                      key={item}
-                      className="card flex items-center justify-between px-4 py-3 text-sm"
-                    >
-                      <span>{item}</span>
+              <section id="menu" className="scroll-mt-5">
+                <h2 className={JUDUL}>Menu unggulan</h2>
+                <ul className="grid gap-x-6 border-t border-garis sm:grid-cols-2">
+                  {listing.menuHighlightsList.map((item, idx) => (
+                    <li key={idx} className="border-b border-garis py-4 text-lg font-medium leading-snug">
+                      {item}
                     </li>
                   ))}
                 </ul>
               </section>
             )}
 
-            {(() => {
-              const classified = classifyFacilities(listing.facilitiesList);
-              const sections = FACILITY_SECTION_ORDER.filter(
-                (cat) => classified[cat].length > 0,
-              );
-              if (sections.length === 0) return null;
-              return (
-                <section className="mt-8 space-y-5">
-                  {sections.map((cat) => (
-                    <div key={cat}>
-                      <h2 className="mb-2 text-base font-semibold text-black">
-                        {FACILITY_SECTION_LABELS[cat]}
-                      </h2>
-                      <div className="flex flex-wrap gap-2">
+            {facilitySections.length > 0 && (
+              <section id="fasilitas" className="scroll-mt-5">
+                <h2 className={JUDUL}>Fasilitas</h2>
+                <div className="border-t border-garis">
+                  {facilitySections.map((cat) => (
+                    <div key={cat} className="grid gap-x-6 gap-y-2.5 border-b border-garis py-[18px] sm:grid-cols-[170px,1fr]">
+                      <h3 className="!font-sans text-redup">{FACILITY_SECTION_LABELS[cat]}</h3>
+                      <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
                         {classified[cat].map((item) => (
-                          <span key={item} className="badge-outline">
+                          <li key={item} className="flex gap-2.5">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                              className="mt-1 flex-none text-aksen"
+                            >
+                              <path d="M5 12.5l4.5 4.5L19 7.5" />
+                            </svg>
                             {item}
-                          </span>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     </div>
                   ))}
-                  <p className="text-xs text-black/50">
-                    Informasi fasilitas dirangkum dari data publik dan dapat berubah. Konfirmasi
-                    langsung dengan pemilik untuk kepastian.
-                  </p>
-                </section>
-              );
-            })()}
-
-            {listing.galleryImagesList.length > 0 && (
-              <section className="mt-8">
-                <h2 className="mb-3 text-xl font-semibold text-black">Galeri</h2>
-                <ImageGallery images={listing.galleryImagesList} title={listing.name} />
+                </div>
+                <p className="mt-4 text-sm text-redup">
+                  Dirangkum dari data publik dan bisa berubah. Pastikan lagi ke tempatnya sebelum datang.
+                </p>
               </section>
             )}
+
+            <section id="lokasi" className="scroll-mt-5">
+              <h2 className={JUDUL}>{coords ? 'Lokasi & peta' : 'Lokasi'}</h2>
+              {coords && (
+                <div className="relative mb-4 h-[300px] bg-chip md:h-[380px]">
+                  <PetaTempat nama={listing.name} coords={coords} />
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <address className="min-w-0 max-w-[420px] not-italic leading-normal">
+                  <span className="font-medium">{listing.name}</span>
+                  <br />
+                  {listing.address}
+                </address>
+                <div className="flex flex-wrap items-center gap-x-[26px] gap-y-2">
+                  {mapsHref && (
+                    <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="tombol-tautan !text-[15px]">
+                      Buka di Google Maps
+                    </a>
+                  )}
+                  {coords && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${coords.join()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tombol-gelap !min-h-[44px] !px-4 !text-[15px]"
+                    >
+                      Rute
+                    </a>
+                  )}
+                </div>
+              </div>
+            </section>
           </div>
+
+          <aside id="kontak" className="min-w-0 scroll-mt-5 lg:sticky lg:top-5">
+            {whatsapp && (
+              <PesanMeja nama={listing.name} nomor={whatsapp} jam={jamPerHari(listing.openingHours)} />
+            )}
+            <div className={whatsapp ? 'mt-7' : 'bg-lembut p-6'}>
+              <h2 className="judul-3 mb-2">Kontak &amp; info</h2>
+              <dl className="text-[15px]">
+                {openingHours.length > 0 && (
+                  <div className={baris}>
+                    <dt className="text-redup">Jam buka</dt>
+                    <dd className="text-right">
+                      {sameHours ? (
+                        summarizeHours(listing.openingHours)
+                      ) : (
+                        <ul>
+                          {openingHours.map(({ label, hours }) => (
+                            <li key={label}>
+                              {label && `${label}, `}
+                              {hours}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </dd>
+                  </div>
+                )}
+                {links.map(([label, href, teks]) => (
+                  <div key={label} className={`${baris} items-center !py-0`}>
+                    <dt className="text-redup">{label}</dt>
+                    <dd className="text-right">
+                      <a
+                        href={href}
+                        {...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                        className={`inline-flex min-h-[44px] items-center ${TAUTAN}`}
+                      >
+                        {teks}
+                      </a>
+                    </dd>
+                  </div>
+                ))}
+                {links.length === 0 && (
+                  <div className={baris}>
+                    <dt className="text-redup">Kontak</dt>
+                    <dd className="text-right">Belum tercatat</dd>
+                  </div>
+                )}
+              </dl>
+              <p className="mt-3 text-sm text-redup">
+                Ada yang keliru?{' '}
+                <Link prefetch={false} href="/koreksi-data" className="underline underline-offset-4 hover:text-aksen">
+                  Kasih tahu kami
+                </Link>
+              </p>
+            </div>
+            <AdsterraBanner className="mt-6" />
+          </aside>
         </div>
 
-        <aside className="space-y-4">
-          <div className="card p-5">
-            <h2 className="mb-4 text-lg font-semibold text-black">Kontak & Info</h2>
-            <div className="flex flex-col gap-2">
-              {listing.phone && (
-                <a
-                  href={`tel:${listing.phone}`}
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <PhoneIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span>{listing.phone}</span>
-                </a>
-              )}
-              {listing.whatsapp && (
-                <a
-                  href={`https://wa.me/${listing.whatsapp.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <WhatsappIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span>WhatsApp</span>
-                </a>
-
-              )}
-              {listing.websiteUrl && (
-                <a
-                  href={listing.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <GlobeIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span className="truncate">Kunjungi Website</span>
-                </a>
-              )}
-              {listing.instagramUrl && (
-                <a
-                  href={listing.instagramUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <InstagramIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span className="truncate">Lihat Instagram</span>
-                </a>
-              )}
-              {listing.shopeeFoodUrl && (
-                <a
-                  href={listing.shopeeFoodUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <ShopeeFoodIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span className="truncate">Pesan di Shopee Food</span>
-                </a>
-              )}
-              {listing.tiktokUrl && (
-                <a
-                  href={listing.tiktokUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <TiktokIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span className="truncate">Lihat TikTok</span>
-                </a>
-              )}
-              {listing.googleMapsUrl && (
-                <a
-                  href={listing.googleMapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary flex items-center gap-2 justify-start"
-                >
-                  <GoogleMapsIcon className="h-4 w-4 text-navy shrink-0" />
-                  <span className="truncate">Buka di Google Maps</span>
-                </a>
-              )}
-              {!listing.phone && !listing.whatsapp && !listing.websiteUrl && !listing.instagramUrl && !listing.shopeeFoodUrl && !listing.tiktokUrl && !listing.googleMapsUrl && (
-                <p className="text-sm text-black/60">
-                  Belum ada kontak yang diisi pemilik.
-                </p>
-              )}
-            </div>
-          </div>
-
-          {openingHours.length > 0 && (
-            <div className="card p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-black">
-                <ClockIcon className="h-5 w-5 text-navy" /> Jam buka
-              </h2>
-              <ul className="space-y-1.5 text-sm">
-                {openingHours.map(({ label, hours }) => (
-                  <li key={label} className="flex justify-between gap-3">
-                    {label && <span className="text-black/80">{label}</span>}
-                    <span className="text-black/60">{hours}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {(listing.latitude != null && listing.longitude != null) && (
-            <div className="card overflow-hidden">
-              <div className="flex items-center gap-2 p-4 pb-0">
-                <GoogleMapsIcon className="h-5 w-5 text-navy" />
-                <h2 className="text-lg font-semibold text-black">Lokasi</h2>
-              </div>
-              <div className="p-3">
-                <iframe
-                  title={`Lokasi ${listing.name}`}
-                  className="h-52 w-full border-0"
-                  src={`https://maps.google.com/maps?q=${listing.latitude},${listing.longitude}&z=16&output=embed`}
-                  loading="lazy"
-                  allowFullScreen
-                />
-              </div>
-            </div>
-          )}
-
-          <AdsterraBanner />
-        </aside>
+        <AdsterraNative className="mt-12" />
       </div>
 
-      <AdsterraNative className="mt-12" />
-
       {relatedItems.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold text-black">Tempat serupa lainnya</h2>
-          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="wadah pt-bagian">
+          <h2 className="judul-2 mb-7">Tempat serupa</h2>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {relatedItems.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -433,22 +452,43 @@ export default async function ListingDetailPage({
       )}
 
       {relatedArticles.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold text-black">Artikel terkait</h2>
-          <ul className="space-y-2">
+        <section className="wadah pt-bagian">
+          <h2 className="judul-2 mb-7">Dibahas di blog</h2>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {relatedArticles.map((a) => (
-              <li key={a.id}>
-                <Link prefetch={false}
-                  href={`/blog/${a.slug}`}
-                  className="flex items-center justify-between border border-border bg-white p-4 transition hover:border-navy"
-                >
-                  <span className="font-medium text-black">{a.title}</span>
-                  <span className="text-sm text-navy">Baca →</span>
-                </Link>
-              </li>
+              <ArticleCard key={a.id} article={a} />
             ))}
-          </ul>
+          </div>
         </section>
+      )}
+
+      {(whatsapp || phoneHref || mapsHref) && (
+        <div className="sticky bottom-0 z-10 mt-12 flex items-center justify-between gap-4 border-t border-garis bg-white px-5 py-3 lg:hidden">
+          <span className="min-w-0 leading-snug">
+            <span className="block truncate font-medium">{listing.name}</span>
+            <span className="block truncate text-sm text-redup">
+              {[listing.category?.name, price].filter(Boolean).join(', ')}
+            </span>
+          </span>
+          {whatsapp ? (
+            <a href="#kontak" className="tombol-utama !min-h-[48px] flex-none">
+              Pesan meja
+            </a>
+          ) : phoneHref ? (
+            <a href={phoneHref} className="tombol-utama !min-h-[48px] flex-none">
+              Telepon
+            </a>
+          ) : (
+            <a
+              href={mapsHref ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tombol-utama !min-h-[48px] flex-none"
+            >
+              Buka peta
+            </a>
+          )}
+        </div>
       )}
 
       <script
@@ -461,6 +501,6 @@ export default async function ListingDetailPage({
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbs) }}
       />
-    </div>
+    </>
   );
 }

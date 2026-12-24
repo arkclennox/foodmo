@@ -173,7 +173,7 @@ export function DirectoryLayout({
           type="search"
           name="search"
           defaultValue={state.search}
-          placeholder="Misalnya soba atau Senopati"
+          placeholder={options.fixed ? 'Misalnya nama tempat atau jalan' : 'Misalnya soba atau Senopati'}
           className="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-lg placeholder:text-redup"
         />
         <button type="submit" className="h-11 flex-none px-3 font-medium transition-colors hover:text-aksen">

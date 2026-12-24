@@ -394,6 +394,8 @@ const HOMEPAGE_CATEGORIES: Array<[category: string, photoOf: string]> = [
   ['seafood', 'wiro-sableng-garden'],
   ['bakso', 'istana-bakwan-malang-arema-jaya'],
   ['mie-ayam', 'mie-ayam-pakde-min-blok-m'],
+  // Only on /kategori, where three tiles make a row; the home page shows eight.
+  ['nasi-goreng', 'nasi-goreng-jakarta-mas-idoy'],
 ];
 
 export const getHomepageCategories = unstable_cache(
@@ -405,7 +407,7 @@ export const getHomepageCategories = unstable_cache(
         const [category, chosen] = await Promise.all([
           prisma.category.findFirst({
             where: { slug, type: 'listing', listings: { some: { status: 'published' } } },
-            select: { name: true, slug: true },
+            select: { name: true, slug: true, description: true },
           }),
           prisma.listing.findFirst({ where: { ...withPhoto, slug: photoOf }, select }),
         ]);
@@ -422,7 +424,7 @@ export const getHomepageCategories = unstable_cache(
     );
     return tiles.filter((t) => t !== null);
   },
-  ['homepage-category-tiles'],
+  ['homepage-category-tiles-v2'],
   { revalidate: HOUR, tags: ['categories', 'listings', 'listings-list'] }
 );
 
@@ -539,3 +541,41 @@ export async function listCityPopularCategories(cityId: string, limit = 12) {
       count: p.count,
     }));
 }
+
+/** Published cities, biggest first. */
+export const listCitiesBySize = unstable_cache(
+  async () =>
+    prisma.city.findMany({
+      where: { listings: { some: { status: 'published' } } },
+      orderBy: [{ listings: { _count: 'desc' } }, { name: 'asc' }],
+      select: { name: true, slug: true, province: true },
+    }),
+  ['cities-by-size'],
+  { revalidate: DAY, tags: ['cities', 'listings', 'listings-list'] },
+);
+
+/** Cities at the top of /kota, with the place whose photo stands for them. */
+const KOTA_BERFOTO: Array<[city: string, photoOf: string]> = [
+  ['jakarta', 'seasonal-tastes-at-the-westin-jakarta'],
+  ['bandung', 'nasi-mandhi-bosgil-buah-batu-bandung'],
+  ['surabaya', 'bakso-cak-sis-ae'],
+  ['yogyakarta', 'nuju-coffee-sagan-coffee-shop-yogyakarta'],
+];
+
+export const getCityTiles = unstable_cache(
+  async () => {
+    const tiles = await Promise.all(
+      KOTA_BERFOTO.map(async ([slug, photoOf]) => {
+        const where = { status: 'published', city: { slug }, featuredImageUrl: { not: null } };
+        const select = { featuredImageUrl: true, city: { select: { name: true, slug: true } } };
+        return (
+          (await prisma.listing.findFirst({ where: { ...where, slug: photoOf }, select })) ??
+          (await prisma.listing.findFirst({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select }))
+        );
+      }),
+    );
+    return tiles.flatMap((t) => (t?.city ? [{ ...t.city, image: t.featuredImageUrl }] : []));
+  },
+  ['city-tiles'],
+  { revalidate: DAY, tags: ['cities', 'listings', 'listings-list'] },
+);

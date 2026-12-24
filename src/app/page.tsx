@@ -128,7 +128,7 @@ export default async function HomePage() {
         <section className="wadah pt-bagian">
           <JudulBagian label={label('Kategori')}>Mulai dari yang kamu pengin</JudulBagian>
           <div className="grid grid-cols-4 gap-x-3 gap-y-6 lg:grid-cols-8">
-            {categories.map((c) => (
+            {categories.slice(0, 8).map((c) => (
               <Link prefetch={false} key={c.slug} href={`/kategori/${c.slug}`} className="group min-w-0 leading-snug">
                 <div className="relative aspect-square overflow-hidden bg-chip">
                   {c.image && (
