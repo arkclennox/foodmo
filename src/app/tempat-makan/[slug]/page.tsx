@@ -6,8 +6,10 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { BagikanTombol } from '@/components/BagikanTombol';
 import { GaleriTempat } from '@/components/GaleriTempat';
 import { ListingCard } from '@/components/ListingCard';
+import { SimpanTombol } from '@/components/SimpanTombol';
+import { Ulasan } from '@/components/Ulasan';
 import { PesanMeja } from '@/components/PesanMeja';
-import { PetaTempat, googleMapsHref } from '@/components/PetaTempat';
+import { PetaTempat, googleMapsHref, ruteHref } from '@/components/PetaTempat';
 import { findListingBySlug, listRelatedListings } from '@/lib/queries';
 import { PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
 import { jamPerHari, parseOpeningHours, summarizeHours } from '@/lib/opening-hours';
@@ -169,7 +171,8 @@ export default async function ListingDetailPage({
   const facilitySections = FACILITY_SECTION_ORDER.filter((cat) => classified[cat].length > 0);
   const coords: [number, number] | null =
     listing.latitude != null && listing.longitude != null ? [listing.latitude, listing.longitude] : null;
-  const mapsHref = listing.googleMapsUrl || (coords && googleMapsHref(coords));
+  const lokasi = { nama: listing.name, alamat: listing.address, coords };
+  const mapsHref = listing.googleMapsUrl || googleMapsHref(lokasi);
   const whatsapp = nomorWhatsapp(listing.whatsapp);
   const phoneHref = listing.phone ? `tel:${listing.phone.replace(/[^\d+]/g, '')}` : null;
   const price = listing.priceRange ? (PRICE_RANGE_LABEL[listing.priceRange] ?? listing.priceRange) : null;
@@ -186,7 +189,8 @@ export default async function ListingDetailPage({
     paragraphs.length > 0 && ['tentang', 'Tentang'],
     listing.menuHighlightsList.length > 0 && ['menu', 'Menu'],
     facilitySections.length > 0 && ['fasilitas', 'Fasilitas'],
-    ['lokasi', coords ? 'Lokasi & peta' : 'Lokasi'],
+    ['lokasi', 'Lokasi & peta'],
+    ['ulasan', 'Ulasan'],
     ['kontak', 'Kontak'],
   ].filter((x): x is [string, string] => Boolean(x));
   const baris = 'flex justify-between gap-4 border-b border-garis py-[11px]';
@@ -204,6 +208,7 @@ export default async function ListingDetailPage({
             ]}
           />
           <div className="flex flex-wrap gap-x-[26px]">
+            <SimpanTombol slug={listing.slug} nama={listing.name} teks />
             <BagikanTombol judul={listing.name} />
             {mapsHref && (
               <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="tombol-tautan !text-[15px]">
@@ -347,12 +352,10 @@ export default async function ListingDetailPage({
             )}
 
             <section id="lokasi" className="scroll-mt-5">
-              <h2 className={JUDUL}>{coords ? 'Lokasi & peta' : 'Lokasi'}</h2>
-              {coords && (
-                <div className="relative mb-4 h-[300px] bg-chip md:h-[380px]">
-                  <PetaTempat nama={listing.name} coords={coords} />
-                </div>
-              )}
+              <h2 className={JUDUL}>Lokasi &amp; peta</h2>
+              <div className="relative mb-4 h-[300px] bg-chip md:h-[380px]">
+                <PetaTempat {...lokasi} />
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <address className="min-w-0 max-w-[420px] not-italic leading-normal">
                   <span className="font-medium">{listing.name}</span>
@@ -365,18 +368,21 @@ export default async function ListingDetailPage({
                       Buka di Google Maps
                     </a>
                   )}
-                  {coords && (
-                    <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${coords.join()}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tombol-gelap !min-h-[44px] !px-4 !text-[15px]"
-                    >
-                      Rute
-                    </a>
-                  )}
+                  <a
+                    href={ruteHref(lokasi)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tombol-gelap !min-h-[44px] !px-4 !text-[15px]"
+                  >
+                    Rute
+                  </a>
                 </div>
               </div>
+            </section>
+
+            <section id="ulasan" className="scroll-mt-5">
+              <h2 className={JUDUL}>Ulasan</h2>
+              <Ulasan slug={listing.slug} nama={listing.name} />
             </section>
           </div>
 

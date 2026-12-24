@@ -147,8 +147,8 @@ export function DirectoryLayout({
         ? '0 tempat'
         : `${angka(dari)}–${angka(dari + items.length - 1)} dari ${angka(total)} tempat`;
 
-  const berpeta = items.filter((l) => l.coords);
-  const terpilih = berpeta.find((l) => l.id === dipilih) ?? berpeta[0];
+  const terpilih = items.find((l) => l.id === dipilih) ?? items[0];
+  const lokasi = terpilih && { nama: terpilih.name, alamat: terpilih.address, coords: terpilih.coords ?? null };
   const tombolTampilan = (aktif: boolean) =>
     `h-11 px-3.5 text-[15px] font-medium transition-colors ${aktif ? 'bg-navy text-white' : 'hover:text-aksen'}`;
 
@@ -341,10 +341,10 @@ export function DirectoryLayout({
         <div className={peta ? 'grid items-start gap-x-8 gap-y-7 lg:grid-cols-[1.25fr,1fr]' : ''}>
           {peta && (
             <div ref={panelPeta} className="scroll-mt-4 lg:sticky lg:top-4 lg:order-last">
-              {terpilih?.coords ? (
+              {lokasi && (
                 <>
                   <div className="relative h-[260px] bg-chip lg:h-[min(600px,calc(100vh-190px))]">
-                    <PetaTempat nama={terpilih.name} coords={terpilih.coords} />
+                    <PetaTempat {...lokasi} />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-3.5 py-4">
                     <div className="min-w-0">
@@ -355,7 +355,7 @@ export function DirectoryLayout({
                     </div>
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                       <a
-                        href={googleMapsHref(terpilih.coords)}
+                        href={googleMapsHref(lokasi)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="tombol-tautan !text-[15px]"
@@ -372,10 +372,6 @@ export function DirectoryLayout({
                     </div>
                   </div>
                 </>
-              ) : (
-                <p className="bg-lembut px-5 py-16 text-center text-redup">
-                  Tempat di halaman ini belum punya titik peta.
-                </p>
               )}
             </div>
           )}

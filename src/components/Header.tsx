@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { IkonHati } from './SimpanTombol';
 
 const NAV = [
   { href: '/tempat-makan', label: 'Jelajah' },
@@ -33,6 +34,15 @@ export function Header() {
             </Link>
           ))}
         </nav>
+        <Link
+          prefetch={false}
+          href="/tersimpan"
+          aria-label="Tempat tersimpan"
+          aria-current={current('/tersimpan')}
+          className="-mr-6 ml-auto grid h-11 w-11 flex-none place-items-center transition-colors hover:text-aksen aria-[current=true]:text-aksen"
+        >
+          <IkonHati />
+        </Link>
         <Link
           prefetch={false}
           href="/tempat-makan"

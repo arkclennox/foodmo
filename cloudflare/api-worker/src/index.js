@@ -3,6 +3,7 @@
  *
  * Domain: https://api.foodmo.id
  *   - REST API: /api/cities, /api/categories, /api/listings, /api/articles,
+ *               /api/reviews (GET approved, POST pending),
  *               /api/external/listings, /api/external/articles, /api/external/upload
  *   - MCP:      POST /mcp (Streamable HTTP JSON-RPC 2.0)
  */
@@ -23,6 +24,7 @@ import {
 } from './handlers.js';
 import { handleMcpRequest } from './mcp.js';
 import { resolveDb } from './db.js';
+import { createReview, listReviews } from './reviews.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -127,6 +129,23 @@ export default {
       if (method === 'GET' && path.startsWith('/api/articles/')) {
         const slug = decodeURIComponent(path.slice('/api/articles/'.length));
         return ok(await getArticle(env, slug));
+      }
+
+      if (method === 'GET' && path === '/api/reviews') {
+        const res = ok(
+          await listReviews(env, {
+            listing: url.searchParams.get('listing'),
+            page: url.searchParams.get('page'),
+          }),
+        );
+        res.headers.set('Cache-Control', 'public, max-age=60');
+        return res;
+      }
+
+      // Public, but nothing shows until it is approved in the admin panel.
+      if (method === 'POST' && path === '/api/reviews') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+        return ok(await createReview(env, await readJson(request), ip), 201);
       }
 
       // Authenticated write endpoints (x-api-key or Authorization: Bearer)

@@ -22,6 +22,8 @@ if (!existsSync(dbPath)) {
   process.exit(1);
 }
 
+// Review is left out on purpose: visitors write it online, and pushing an older
+// local copy would undo approvals.
 const TABLES = ['User', 'Category', 'City', 'Listing', 'Article', 'ApiKey', 'ContactMessage'];
 const outDir = '/tmp/foodmo-d1-push';
 rmSync(outDir, { recursive: true, force: true });

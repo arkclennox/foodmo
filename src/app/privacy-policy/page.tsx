@@ -12,7 +12,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function PrivacyPage() {
   return (
-    <HalamanTeks crumb="Kebijakan Privasi" title="Kebijakan Privasi" updated="15 November 2026">
+    <HalamanTeks crumb="Kebijakan Privasi" title="Kebijakan Privasi" updated="24 Desember 2026">
       <p>
         Kebijakan ini menjelaskan bagaimana <strong>FoodMo</strong> (selanjutnya
         &quot;kami&quot;) mengumpulkan, menggunakan, menyimpan, dan melindungi data pengunjung
@@ -25,6 +25,15 @@ export default function PrivacyPage() {
         <li>
           <strong>Data yang Anda berikan secara aktif</strong> melalui form kontak: nama,
           alamat email, subjek, dan isi pesan.
+        </li>
+        <li>
+          <strong>Ulasan tempat makan</strong>: nama yang Anda tulis, bintang, dan isi ulasan.
+          Setelah kami periksa, ketiganya tampil untuk umum. Alamat IP disamarkan dan hanya
+          dipakai untuk mencegah spam.
+        </li>
+        <li>
+          <strong>Tempat tersimpan</strong> (tombol hati) hanya dicatat di perangkat Anda dan
+          tidak dikirim ke kami.
         </li>
         <li>
           <strong>Data teknis otomatis</strong>: alamat IP, jenis browser, sistem operasi,
@@ -101,7 +110,8 @@ export default function PrivacyPage() {
       <p>
         Form kontak membuka aplikasi email Anda; email yang Anda kirim ke kami disimpan
         selama maksimum 24 bulan untuk keperluan audit dan komunikasi lanjutan. Data analitik agregat disimpan sesuai
-        retensi default penyedia layanan analitik. Anda dapat meminta penghapusan data
+        retensi default penyedia layanan analitik. Ulasan disimpan selama tempatnya masih
+        terdaftar atau sampai Anda meminta kami menghapusnya. Anda dapat meminta penghapusan data
         pribadi kapan saja.
       </p>
 

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { PRICE_RANGE_LABEL } from '@/lib/constants';
 import { SaklarPeta } from './SaklarPeta';
+import { SimpanTombol } from './SimpanTombol';
 
 export type ListingCardData = {
   id: string;
@@ -64,7 +65,7 @@ export function ListingCard({
               aria-hidden="true"
               className={`absolute inset-0 flex items-end font-judul font-semibold leading-none text-redup ${
                 ringkas ? 'p-3 text-[22px] sm:p-4 sm:text-[28px]' : 'p-4 text-[32px]'
-              } ${listing.coords ? 'pb-16 sm:pb-16' : ''}`}
+              } !pb-16`}
             >
               <span className={ringkas ? 'line-clamp-2' : 'line-clamp-4'}>{listing.name}</span>
             </span>
@@ -112,23 +113,24 @@ export function ListingCard({
           </p>
         )}
       </Link>
-      {listing.coords && (
-        // Outside the link: a button may not sit inside an <a>.
-        <div className={`pointer-events-none absolute inset-x-0 top-0 ${ratio}`}>
-          {onPeta ? (
-            <button
-              type="button"
-              onClick={onPeta}
-              aria-label={`Lihat ${listing.name} di peta`}
-              className="pointer-events-auto absolute bottom-2.5 right-2.5 h-11 bg-white px-3.5 text-sm font-medium transition-colors hover:text-aksen"
-            >
-              Peta
-            </button>
-          ) : (
-            <SaklarPeta nama={listing.name} coords={listing.coords} />
-          )}
-        </div>
-      )}
+      {/* Outside the link: a button may not sit inside an <a>. */}
+      <div className={`pointer-events-none absolute inset-x-0 top-0 ${ratio}`}>
+        {onPeta ? (
+          <button
+            type="button"
+            onClick={onPeta}
+            aria-label={`Lihat ${listing.name} di peta`}
+            className="pointer-events-auto absolute bottom-2.5 right-2.5 h-11 bg-white px-3.5 text-sm font-medium transition-colors hover:text-aksen"
+          >
+            Peta
+          </button>
+        ) : (
+          <>
+            <SaklarPeta nama={listing.name} alamat={listing.address} coords={listing.coords ?? null} />
+            <SimpanTombol slug={listing.slug} nama={listing.name} />
+          </>
+        )}
+      </div>
     </article>
   );
 }

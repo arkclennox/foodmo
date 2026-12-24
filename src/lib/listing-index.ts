@@ -42,7 +42,7 @@ export const roundCoord = (n: number) => Math.round(n * 1e5) / 1e5;
 /** Photos first: the order of every prebuilt list, so it never appears in the URL. */
 export const DEFAULT_SORT = 'photo';
 
-function rowToCard(index: ListingIndex, r: IndexRow): ListingCardData {
+export function rowToCard(index: ListingIndex, r: IndexRow): ListingCardData {
   const cat = r[8] >= 0 ? index.categories[r[8]] : null;
   const city = r[9] >= 0 ? index.cities[r[9]] : null;
   return {

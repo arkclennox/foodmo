@@ -87,12 +87,32 @@ model Listing {
 
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   city     City?     @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  reviews  Review[]
 
   @@index([slug])
   @@index([status])
   @@index([cityId])
   @@index([categoryId])
   @@index([isFeatured])
+}
+
+// Visitor reviews. Written by cloudflare/api-worker/src/reviews.js; only
+// "approved" rows are ever public.
+model Review {
+  id        String   @id
+  listingId String
+  name      String
+  rating    Int
+  text      String
+  status    String   @default("pending") // pending | approved | rejected
+  ipHash    String?  // salted and changes daily; only used to limit spam
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, status, createdAt])
+  @@index([status, createdAt])
+  @@index([ipHash])
 }
 
 model Article {

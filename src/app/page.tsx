@@ -153,7 +153,7 @@ export default async function HomePage() {
         <section className="wadah pt-bagian">
           <JudulBagian label={label('Pilihan editor')}>Kalau cuma sempat ke satu tempat</JudulBagian>
           <div className="grid gap-x-[clamp(32px,5vw,72px)] gap-y-8 lg:grid-cols-[1.5fr,1fr]">
-            <FotoPeta nama={utama.name} foto={utama.featuredImageUrl} coords={utama.coords ?? null} />
+            <FotoPeta nama={utama.name} foto={utama.featuredImageUrl} alamat={utama.address} coords={utama.coords ?? null} />
             <div className="flex min-w-0 flex-col justify-center gap-[22px]">
               <h3 className="judul-1 !text-[clamp(44px,4.6vw,68px)]">{utama.name}</h3>
               {featured[0].shortDescription && (

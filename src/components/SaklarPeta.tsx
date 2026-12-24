@@ -7,7 +7,15 @@ import { PetaTempat } from './PetaTempat';
  * Foto/Peta switch laid over a card's photo. It sits next to the card's link,
  * not inside it, and the map only loads once someone presses "Peta".
  */
-export function SaklarPeta({ nama, coords }: { nama: string; coords: [number, number] }) {
+export function SaklarPeta({
+  nama,
+  alamat,
+  coords,
+}: {
+  nama: string;
+  alamat: string;
+  coords: [number, number] | null;
+}) {
   const [peta, setPeta] = useState(false);
   const tombol = (aktif: boolean) =>
     `h-11 px-3 text-sm font-medium transition-colors md:h-9 ${aktif ? 'bg-navy text-white' : 'hover:text-aksen'}`;
@@ -15,7 +23,7 @@ export function SaklarPeta({ nama, coords }: { nama: string; coords: [number, nu
     <>
       {peta && (
         <div className="pointer-events-auto absolute inset-0 bg-chip">
-          <PetaTempat nama={nama} coords={coords} />
+          <PetaTempat nama={nama} alamat={alamat} coords={coords} />
         </div>
       )}
       <div
