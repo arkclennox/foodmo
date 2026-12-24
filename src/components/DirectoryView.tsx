@@ -6,6 +6,7 @@ import { DirectoryLayout, type DirectoryOptions } from './DirectoryLayout';
 import type { ListingCardData } from './ListingCard';
 import { DEFAULT_SORT, queryIndex, type DirectoryState, type ListingIndex } from '@/lib/listing-index';
 import { loadListingIndex } from '@/lib/load-listing-index';
+import { currentCategorySlug } from '../../cloudflare/api-worker/src/categories.js';
 
 /**
  * Directory search/filter/sort/pagination for the static site. The default
@@ -26,7 +27,7 @@ export function DirectoryView({
   const sp = useSearchParams();
   const state: DirectoryState = {
     search: sp.get('search') ?? '',
-    category: options.fixed?.category ?? sp.get('category') ?? '',
+    category: options.fixed?.category ?? currentCategorySlug(sp.get('category') ?? ''),
     city: options.fixed?.city ?? sp.get('city') ?? '',
     price: sp.get('price') ?? '',
     facility: sp.get('facility') ?? '',

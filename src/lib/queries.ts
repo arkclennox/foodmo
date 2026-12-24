@@ -387,7 +387,7 @@ export const getHomepageStats = unstable_cache(
  */
 const HOMEPAGE_CATEGORIES: Array<[category: string, photoOf: string]> = [
   ['restoran', 'literica-resto-cafe'],
-  ['kafe', 'loko-cafe-malioboro'],
+  ['cafe', 'loko-cafe-malioboro'],
   ['rumah-makan', 'warun-bu-miati'],
   ['warung-makan', ''],
   ['kedai-kopi', 'simetri-coffee-roaster'],

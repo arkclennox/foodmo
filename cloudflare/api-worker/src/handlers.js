@@ -1,6 +1,7 @@
 /**
  * Shared D1 + R2 business logic for both REST API (/api/*) and MCP tools (/mcp).
  */
+import { currentCategorySlug } from './categories.js';
 import { ingestImageUrl, maybeIngestUrl, uploadBase64Image } from './r2.js';
 
 export class ApiError extends Error {
@@ -146,7 +147,7 @@ async function resolveListingCategoryId(env, { categoryId, categorySlug } = {}) 
   const row = categoryId
     ? await env.DB.prepare('SELECT id FROM "Category" WHERE id = ? LIMIT 1').bind(categoryId).first()
     : await env.DB.prepare('SELECT id FROM "Category" WHERE slug = ? LIMIT 1')
-        .bind(String(categorySlug).trim().toLowerCase())
+        .bind(currentCategorySlug(String(categorySlug).trim().toLowerCase()))
         .first();
   if (!row) {
     throw new ApiError(
@@ -204,7 +205,7 @@ export async function searchListings(env, opts = {}) {
   }
   if (opts.category) {
     where.push('cat.slug = ?');
-    binds.push(opts.category.trim());
+    binds.push(currentCategorySlug(opts.category.trim()));
   }
   if (opts.priceRange) {
     where.push('l.priceRange = ?');
