@@ -49,7 +49,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
           return (
             <div 
               key={`${src}-${idx}`} 
-              className="relative aspect-square w-full cursor-pointer group overflow-hidden rounded-lg"
+              className="relative aspect-square w-full cursor-pointer group overflow-hidden"
               onClick={() => openLightbox(idx)}
             >
               <Image
@@ -88,7 +88,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
           <div className="relative w-full max-w-5xl flex items-center justify-center flex-1 h-full">
             {images.length > 1 && (
               <button 
-                className="absolute left-0 md:left-4 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full transition-all z-10"
+                className="absolute left-0 md:left-4 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 transition-all z-10"
                 onClick={prevImage}
                 aria-label="Sebelumnya"
               >
@@ -111,7 +111,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
 
             {images.length > 1 && (
               <button 
-                className="absolute right-0 md:right-4 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full transition-all z-10"
+                className="absolute right-0 md:right-4 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 transition-all z-10"
                 onClick={nextImage}
                 aria-label="Selanjutnya"
               >
@@ -122,7 +122,7 @@ export function ImageGallery({ images, title }: { images: string[]; title: strin
             )}
           </div>
           
-          <div className="absolute bottom-6 text-white text-sm font-medium tracking-wide bg-black/50 px-4 py-1.5 rounded-full">
+          <div className="absolute bottom-6 text-white text-sm font-medium tracking-wide bg-black/50 px-4 py-1.5">
             {currentIndex + 1} / {images.length}
           </div>
         </div>

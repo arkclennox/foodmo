@@ -25,31 +25,38 @@ export function Pagination({
     pages.push(totalPages);
   }
 
+  const step = 'tombol-tautan !text-[15px]';
   return (
-    <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+    <nav
+      className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-garis pt-5"
+      aria-label="Halaman"
+    >
       {page > 1 ? (
-        <Link prefetch={false} href={buildHref(page - 1)} className="btn-secondary">
+        <Link prefetch={false} href={buildHref(page - 1)} rel="prev" className={step}>
           Sebelumnya
         </Link>
       ) : (
-        <span className="btn-secondary cursor-not-allowed opacity-40">Sebelumnya</span>
+        <span className="hidden min-h-[44px] items-center text-[15px] text-redup sm:inline-flex">
+          Sebelumnya
+        </span>
       )}
-      <div className="hidden items-center gap-1 sm:flex">
+      <div className="order-last flex basis-full items-center justify-center gap-1 sm:order-none sm:basis-auto">
         {pages.map((p, idx) =>
           p === '…' ? (
-            <span key={`dot-${idx}`} className="px-2 text-black/50">
+            <span key={`dot-${idx}`} className="w-5 text-center">
               …
             </span>
           ) : (
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               key={p}
               href={buildHref(p)}
+              aria-label={`Halaman ${p}`}
               aria-current={p === page ? 'page' : undefined}
-              className={`rounded-md px-3 py-2 text-sm font-medium ${
-                p === page
-                  ? 'bg-navy text-white'
-                  : 'text-black/70 hover:bg-soft hover:text-navy'
-              }`}
+              // Neighbours two steps away do not fit on a phone.
+              className={`h-11 min-w-[40px] place-items-center px-1.5 text-[15px] font-medium transition-colors sm:min-w-[44px] ${
+                Math.abs(p - page) === 2 && p !== 1 && p !== totalPages ? 'hidden sm:grid' : 'grid'
+              } ${p === page ? 'bg-navy text-white' : 'hover:text-aksen'}`}
             >
               {p}
             </Link>
@@ -57,11 +64,13 @@ export function Pagination({
         )}
       </div>
       {page < totalPages ? (
-        <Link prefetch={false} href={buildHref(page + 1)} className="btn-secondary">
-          Selanjutnya
+        <Link prefetch={false} href={buildHref(page + 1)} rel="next" className={`${step} ml-auto sm:ml-0`}>
+          Berikutnya
         </Link>
       ) : (
-        <span className="btn-secondary cursor-not-allowed opacity-40">Selanjutnya</span>
+        <span className="hidden min-h-[44px] items-center text-[15px] text-redup sm:inline-flex">
+          Berikutnya
+        </span>
       )}
     </nav>
   );

@@ -1,103 +1,72 @@
 import Link from 'next/link';
+import { Logo } from './Header';
+
+const COLUMNS = [
+  {
+    title: 'Jelajahi',
+    links: [
+      { href: '/tempat-makan', label: 'Direktori' },
+      { href: '/kota', label: 'Semua kota' },
+      { href: '/kategori', label: 'Semua kategori' },
+      { href: '/blog', label: 'Blog kuliner' },
+      { href: '/peta-situs', label: 'Peta situs' },
+    ],
+  },
+  {
+    title: 'Foodmo',
+    links: [
+      { href: '/about', label: 'Tentang' },
+      { href: '/contact', label: 'Kontak' },
+      { href: '/editorial', label: 'Pedoman editorial' },
+      { href: '/koreksi-data', label: 'Koreksi data' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy-policy', label: 'Kebijakan privasi' },
+      { href: '/terms-of-service', label: 'Syarat & ketentuan' },
+      { href: '/disclaimer', label: 'Disclaimer' },
+    ],
+  },
+];
 
 export function Footer() {
-  const year = new Date().getFullYear();
   return (
-    <footer className="mt-16 border-t border-border bg-soft">
-      <div className="section grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="lg:col-span-2">
-          <div className="mb-3 text-lg font-semibold text-navy">FoodMo</div>
-          <p className="text-sm text-black/70">
-            Platform informasi kuliner lokal Indonesia. Setiap listing dikurasi tim editorial —
-            bukan scraper otomatis.
+    <footer className="mt-bagian bg-lembut">
+      <div className="wadah flex flex-wrap gap-x-[72px] gap-y-12 pb-8 pt-16">
+        <div className="max-w-[400px] flex-[1_1_320px]">
+          <Logo />
+          <p className="mb-3 mt-2 text-redup">
+            Direktori restoran, kafe, dan warung makan di berbagai kota di Indonesia.
           </p>
-          <p className="mt-3 text-sm text-black/70">
-            <a href="mailto:hello@foodmo.id" className="text-navy hover:underline">
-              hello@foodmo.id
-            </a>
-          </p>
+          <a href="mailto:hello@foodmo.id" className="tombol-tautan">
+            hello@foodmo.id
+          </a>
         </div>
-        <div>
-          <div className="mb-3 text-sm font-semibold text-navy">Jelajahi</div>
-          <ul className="space-y-2 text-sm text-black/80">
-            <li>
-              <Link prefetch={false} href="/tempat-makan" className="hover:text-navy">
-                Direktori
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/kota" className="hover:text-navy">
-                Semua Kota
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/kategori" className="hover:text-navy">
-                Semua Kategori
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/blog" className="hover:text-navy">
-                Blog Kuliner
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/peta-situs" className="hover:text-navy">
-                Peta Situs
-              </Link>
-            </li>
-          </ul>
+        <div className="grid flex-[999_1_480px] grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3">
+          {COLUMNS.map((column) => (
+            <div key={column.title}>
+              <p className="mb-1 text-[15px] font-medium">{column.title}</p>
+              <ul>
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      prefetch={false}
+                      href={link.href}
+                      className="flex min-h-[44px] items-center text-[15px] text-redup transition-colors hover:text-aksen md:min-h-[36px]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <div>
-          <div className="mb-3 text-sm font-semibold text-navy">Perusahaan</div>
-          <ul className="space-y-2 text-sm text-black/80">
-            <li>
-              <Link prefetch={false} href="/about" className="hover:text-navy">
-                Tentang
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/contact" className="hover:text-navy">
-                Kontak
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/editorial" className="hover:text-navy">
-                Pedoman Editorial
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/koreksi-data" className="hover:text-navy">
-                Kebijakan Koreksi Data
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <div className="mb-3 text-sm font-semibold text-navy">Legal</div>
-          <ul className="space-y-2 text-sm text-black/80">
-            <li>
-              <Link prefetch={false} href="/privacy-policy" className="hover:text-navy">
-                Kebijakan Privasi
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/terms-of-service" className="hover:text-navy">
-                Syarat &amp; Ketentuan
-              </Link>
-            </li>
-            <li>
-              <Link prefetch={false} href="/disclaimer" className="hover:text-navy">
-                Disclaimer
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-border">
-        <div className="section flex flex-col items-center justify-between gap-2 py-5 text-xs text-black/60 sm:flex-row">
-          <div>© {year} FoodMo. Semua hak dilindungi.</div>
-          <div>Dibuat untuk pecinta kuliner Indonesia.</div>
-        </div>
+        <p className="basis-full border-t border-garis pt-6 text-sm text-redup">
+          © {new Date().getFullYear()} Foodmo
+        </p>
       </div>
     </footer>
   );

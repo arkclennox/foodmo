@@ -174,7 +174,7 @@ export async function CityPageView({ slug, page = 1 }: { slug: string; page?: nu
                         <span className="badge">{titleCase(item.category.name)}</span>
                       )}
                       {item.rating > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
+                        <span className="inline-flex items-center gap-1 bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
                           <StarIcon className="h-3 w-3 fill-current" />
                           {item.rating.toFixed(1)}
                         </span>

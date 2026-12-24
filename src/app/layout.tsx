@@ -1,10 +1,9 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { GoogleAnalytics } from '@/components/GoogleAnalytics';
+import { barlow, barlowCondensed } from '@/lib/font';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/seo';
 import { jsonLdScript, organizationSchema, websiteSchema } from '@/lib/schema';
 
@@ -50,14 +49,14 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${barlow.variable} ${barlowCondensed.variable}`}
       suppressHydrationWarning
     >
       <head>
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
       </head>
-      <body className="min-h-screen bg-white font-sans text-black antialiased">
+      <body className="min-h-screen bg-white font-sans text-navy antialiased">
         <div className="flex min-h-screen flex-col">
           <Header />
           <main className="flex-1">{children}</main>

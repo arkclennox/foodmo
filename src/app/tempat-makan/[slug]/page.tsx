@@ -218,7 +218,7 @@ export default async function ListingDetailPage({
                 </span>
               )}
               {listing.rating > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
+                <span className="inline-flex items-center gap-1 bg-navy px-2.5 py-0.5 text-xs font-medium text-white">
                   <StarIcon className="h-3.5 w-3.5 fill-current" />
                   {listing.rating.toFixed(1)}
                 </span>
@@ -406,7 +406,7 @@ export default async function ListingDetailPage({
               <div className="p-3">
                 <iframe
                   title={`Lokasi ${listing.name}`}
-                  className="h-52 w-full rounded-lg border-0"
+                  className="h-52 w-full border-0"
                   src={`https://maps.google.com/maps?q=${listing.latitude},${listing.longitude}&z=16&output=embed`}
                   loading="lazy"
                   allowFullScreen
@@ -424,7 +424,7 @@ export default async function ListingDetailPage({
       {relatedItems.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-semibold text-black">Tempat serupa lainnya</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {relatedItems.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -440,7 +440,7 @@ export default async function ListingDetailPage({
               <li key={a.id}>
                 <Link prefetch={false}
                   href={`/blog/${a.slug}`}
-                  className="flex items-center justify-between rounded-lg border border-border bg-white p-4 transition hover:border-navy"
+                  className="flex items-center justify-between border border-border bg-white p-4 transition hover:border-navy"
                 >
                   <span className="font-medium text-black">{a.title}</span>
                   <span className="text-sm text-navy">Baca →</span>

@@ -2,48 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --color-navy: #01083c;
-  --color-border: #e5e7eb;
-  --color-soft: #f8fafc;
-}
-
-html,
-body {
-  background: #ffffff;
-  color: #000000;
+@layer base {
+  html,
+  body {
+    @apply bg-white text-navy;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-judul;
+  }
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-[3px] outline-aksen;
+  }
 }
 
 @layer components {
+  .wadah,
+  .section {
+    @apply mx-auto w-full max-w-wadah px-5;
+  }
+  .judul-1 {
+    @apply m-0 text-balance font-judul text-judul1 font-semibold;
+  }
+  .judul-2 {
+    @apply m-0 text-balance font-judul text-judul2 font-semibold;
+  }
+  .judul-3 {
+    @apply m-0 font-judul text-judul3 font-semibold;
+  }
+  .label-kecil {
+    @apply m-0 text-sm font-medium uppercase tracking-[0.03em] text-redup;
+  }
+  .tombol-utama {
+    @apply inline-flex min-h-[52px] items-center justify-center whitespace-nowrap bg-aksen px-6 text-base font-medium text-white transition-colors hover:bg-[#B4330A];
+  }
+  .tombol-gelap {
+    @apply inline-flex min-h-[52px] items-center justify-center whitespace-nowrap bg-navy px-6 text-base font-medium text-white transition-colors hover:bg-navy-700;
+  }
+  .tombol-tautan {
+    @apply inline-flex min-h-[44px] items-center whitespace-nowrap text-base font-medium text-navy underline decoration-2 underline-offset-8 transition-colors hover:text-aksen;
+  }
+  .isian {
+    @apply block h-[50px] w-full border-0 border-b-2 border-navy bg-transparent px-0 text-base text-navy;
+  }
+
+  /* Dipakai /admin dan halaman publik yang belum dirombak. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-medium text-white transition hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:opacity-60;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-700 disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 bg-chip px-4 py-2 text-sm font-medium text-navy transition-colors hover:bg-garis;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-navy transition hover:bg-soft;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-lembut;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-100;
   }
   .input-base {
-    @apply block w-full rounded-md border border-border bg-white px-3 py-2.5 text-sm text-black placeholder:text-gray-400 focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20;
+    @apply block w-full border-0 border-b-2 border-navy bg-white px-3 py-2.5 text-base text-navy placeholder:text-redup;
   }
   .label-base {
-    @apply mb-1.5 block text-sm font-medium text-black;
+    @apply mb-1.5 block text-sm font-medium text-navy;
   }
   .card {
-    @apply rounded-xl border border-border bg-white shadow-card;
+    @apply bg-lembut;
   }
-  .badge {
-    @apply inline-flex items-center rounded-full bg-navy/5 px-2.5 py-0.5 text-xs font-medium text-navy;
+  /* Latar dashboard admin sudah abu-abu, jadi kotaknya putih agar tetap terlihat. */
+  .bg-soft\/50 .card {
+    @apply bg-white;
   }
+  .badge,
   .badge-outline {
-    @apply inline-flex items-center rounded-full border border-border bg-white px-2.5 py-0.5 text-xs font-medium text-black;
-  }
-  .section {
-    @apply mx-auto max-w-6xl px-4 sm:px-6 lg:px-8;
+    @apply inline-flex items-center bg-chip px-2.5 py-1 text-sm font-medium text-navy;
   }
   .prose-navy a {
     @apply text-navy underline underline-offset-2;

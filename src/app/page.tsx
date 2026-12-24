@@ -42,7 +42,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-border bg-soft">
         <div className="section py-16 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-navy/10 bg-white px-3 py-1 text-xs font-medium text-navy">
+            <div className="mb-4 inline-flex items-center gap-2 border border-navy/10 bg-white px-3 py-1 text-xs font-medium text-navy">
               <SparklesIcon className="h-3.5 w-3.5" /> FoodMo Indonesia
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-black sm:text-4xl lg:text-5xl">
@@ -60,15 +60,15 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl border border-border bg-white px-4 py-3">
+            <div className="border border-border bg-white px-4 py-3">
               <div className="text-2xl font-semibold text-navy">{listingCount}+</div>
               <div className="text-xs text-black/60">Tempat makan</div>
             </div>
-            <div className="rounded-xl border border-border bg-white px-4 py-3">
+            <div className="border border-border bg-white px-4 py-3">
               <div className="text-2xl font-semibold text-navy">{cityCount}+</div>
               <div className="text-xs text-black/60">Kota</div>
             </div>
-            <div className="rounded-xl border border-border bg-white px-4 py-3">
+            <div className="border border-border bg-white px-4 py-3">
               <div className="text-2xl font-semibold text-navy">{categoryCount}+</div>
               <div className="text-xs text-black/60">Kategori</div>
             </div>
@@ -94,7 +94,7 @@ export default async function HomePage() {
               href={`/kategori/${cat.slug}`}
               className="card group flex items-center gap-3 p-4 transition hover:border-navy"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy/5 text-navy group-hover:bg-navy group-hover:text-white">
+              <span className="flex h-10 w-10 items-center justify-center bg-navy/5 text-navy group-hover:bg-navy group-hover:text-white">
                 <BuildingIcon className="h-5 w-5" />
               </span>
               <span className="font-medium text-black group-hover:text-navy">{cat.name}</span>
@@ -136,7 +136,7 @@ export default async function HomePage() {
               Lihat semua
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {recommended.map((l, i) => (
               <ListingCard key={l.id} listing={l} priority={i === 0} />
             ))}
@@ -150,7 +150,7 @@ export default async function HomePage() {
           <div className="mb-6">
             <h2 className="text-2xl font-semibold text-black">Tempat makan terbaru</h2>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {latestListings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -170,7 +170,7 @@ export default async function HomePage() {
               Semua artikel
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {latestArticles.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}

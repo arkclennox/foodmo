@@ -106,7 +106,7 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
               <li key={a.id}>
                 <Link prefetch={false}
                   href={`/blog/${a.slug}`}
-                  className="flex items-center justify-between rounded-lg border border-border bg-white p-4 transition hover:border-navy"
+                  className="flex items-center justify-between border border-border bg-white p-4 transition hover:border-navy"
                 >
                   <span className="font-medium text-black">{a.title}</span>
                   <span className="text-sm text-navy">Baca →</span>

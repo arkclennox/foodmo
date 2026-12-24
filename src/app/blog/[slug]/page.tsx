@@ -133,7 +133,7 @@ export default async function ArticleDetailPage({
           <p className="mt-3 text-lg text-black/70">{article.excerpt}</p>
         )}
         {article.featuredImageUrl && (
-          <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-xl">
+          <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden">
             <Image
               src={article.featuredImageUrl}
               alt={article.title}
@@ -166,7 +166,7 @@ export default async function ArticleDetailPage({
       {article.relatedListings.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-semibold text-black">Tempat makan yang dibahas</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {article.relatedListings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -179,7 +179,7 @@ export default async function ArticleDetailPage({
       {relatedItems.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-4 text-xl font-semibold text-black">Artikel lainnya</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {relatedItems.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}

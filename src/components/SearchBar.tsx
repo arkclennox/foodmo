@@ -17,7 +17,7 @@ export function SearchBar({
     <form
       action={action}
       method="get"
-      className="flex w-full items-center gap-2 rounded-xl border border-border bg-white p-2 shadow-card"
+      className="flex w-full items-center gap-2 border border-border bg-white p-2"
     >
       <div className="flex flex-1 items-center gap-2 px-2">
         <SearchIcon className="h-5 w-5 text-navy" />
@@ -53,7 +53,7 @@ export function CategoryQuickLinks() {
         <Link prefetch={false}
           key={item.href}
           href={item.href}
-          className="rounded-full border border-border bg-white px-3 py-1.5 text-xs font-medium text-navy transition hover:border-navy hover:bg-navy/5"
+          className="border border-border bg-white px-3 py-1.5 text-xs font-medium text-navy transition hover:border-navy hover:bg-navy/5"
         >
           {item.label}
         </Link>

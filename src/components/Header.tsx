@@ -1,70 +1,96 @@
+'use client';
+
 import Link from 'next/link';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const NAV = [
-  { href: '/tempat-makan', label: 'Direktori' },
+  { href: '/tempat-makan', label: 'Jelajah' },
   { href: '/kota', label: 'Kota' },
   { href: '/kategori', label: 'Kategori' },
   { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'Tentang' },
-  { href: '/contact', label: 'Kontak' },
 ];
 
 export function Header() {
+  const pathname = usePathname() ?? '';
+  const current = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`) ? ('true' as const) : undefined;
+
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-white/90 backdrop-blur">
-      <div className="section flex h-16 items-center justify-between gap-4">
-        <Link prefetch={false} href="/" className="flex items-center gap-2 font-semibold text-navy">
-          <Image
-            src="/logo.png"
-            alt="FoodMo"
-            width={36}
-            height={36}
-            className="h-9 w-9 rounded-md"
-            priority
-          />
-          <span className="text-base sm:text-lg">FoodMo</span>
-        </Link>
-        <nav className="hidden items-center gap-1 lg:flex">
+    <header className="relative z-30 border-b border-garis bg-white">
+      <div className="wadah flex h-[75px] items-center justify-between gap-10">
+        <Logo />
+        <nav aria-label="Navigasi utama" className="hidden flex-1 gap-8 min-[900px]:flex">
           {NAV.map((item) => (
-            <Link prefetch={false}
+            <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-black/80 transition hover:bg-soft hover:text-navy"
+              aria-current={current(item.href)}
+              className="flex h-[75px] items-center border-b-2 border-transparent pt-0.5 text-[15px] font-medium transition-colors hover:text-aksen aria-[current=true]:border-aksen"
             >
               {item.label}
             </Link>
           ))}
-          <Link prefetch={false} href="/tempat-makan" className="btn-primary ml-2">
-            Cari Tempat Makan
-          </Link>
         </nav>
-        <details className="relative lg:hidden">
-          <summary className="btn-secondary flex h-10 cursor-pointer list-none items-center gap-2 px-3 [&::-webkit-details-marker]:hidden">
-            <span aria-hidden>☰</span>
-            <span className="text-sm font-medium">Menu</span>
+        <Link
+          prefetch={false}
+          href="/tempat-makan"
+          className="tombol-gelap !hidden !min-h-[44px] !px-[18px] !text-[15px] min-[900px]:!inline-flex"
+        >
+          Cari tempat
+        </Link>
+        {/* The key closes the menu after a client-side navigation. */}
+        <details key={pathname} className="min-[900px]:hidden">
+          <summary
+            aria-label="Menu"
+            className="-mr-2.5 grid h-11 w-11 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              aria-hidden="true"
+            >
+              <path d="M3 8h18M3 16h18" />
+            </svg>
           </summary>
-          <div className="absolute right-0 z-40 mt-2 w-56 rounded-lg border border-border bg-white p-2 shadow-card">
-            <nav className="flex flex-col">
-              {NAV.map((item) => (
-                <Link prefetch={false}
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-black/80 transition hover:bg-soft hover:text-navy"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link prefetch={false}
-                href="/tempat-makan"
-                className="btn-primary mt-2 justify-center"
+          <nav
+            aria-label="Menu"
+            className="absolute inset-x-0 top-full flex flex-col border-b border-garis bg-white px-5 pb-6"
+          >
+            {NAV.map((item) => (
+              <Link
+                prefetch={false}
+                key={item.href}
+                href={item.href}
+                aria-current={current(item.href)}
+                className="judul-3 border-b border-garis py-4 aria-[current=true]:text-aksen"
               >
-                Cari Tempat Makan
+                {item.label}
               </Link>
-            </nav>
-          </div>
+            ))}
+            <Link prefetch={false} href="/tempat-makan" className="tombol-gelap mt-5">
+              Cari tempat
+            </Link>
+          </nav>
         </details>
       </div>
     </header>
+  );
+}
+
+export function Logo() {
+  return (
+    <Link
+      prefetch={false}
+      href="/"
+      aria-label="Foodmo, ke beranda"
+      className="font-judul text-[32px] font-semibold leading-[44px] tracking-[-0.008em]"
+    >
+      foodmo<span className="text-aksen">.</span>
+    </Link>
   );
 }

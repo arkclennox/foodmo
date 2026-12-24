@@ -79,7 +79,7 @@ export function DirectoryLayout({
             </Link>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}

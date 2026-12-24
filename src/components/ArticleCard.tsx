@@ -23,42 +23,31 @@ function formatDate(value: Date | string | null): string {
 }
 
 export function ArticleCard({ article }: { article: ArticleCardData }) {
-  const image =
-    article.featuredImageUrl ||
-    'data:image/svg+xml;utf8,' +
-      encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225"><rect fill="%2301083C" width="400" height="225"/><text x="50%25" y="50%25" text-anchor="middle" dy=".3em" font-family="Arial" font-size="22" fill="white">Blog Kuliner</text></svg>',
-      );
-
   return (
-    <article className="card group overflow-hidden transition hover:shadow-md">
-      <Link prefetch={false} href={`/blog/${article.slug}`} className="block">
-        <div className="relative aspect-[16/9] overflow-hidden bg-soft">
-          <Image
-            src={image}
-            alt={article.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
+    <article>
+      <Link prefetch={false} href={`/blog/${article.slug}`} className="group block">
+        <div className="relative aspect-[3/2] overflow-hidden bg-chip">
+          {article.featuredImageUrl && (
+            <Image
+              src={article.featuredImageUrl}
+              alt={article.title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover"
+              loading="lazy"
+            />
+          )}
         </div>
-        <div className="p-5">
+        <p className="mt-3.5 flex flex-wrap gap-x-2 text-sm text-redup">
           {article.category && (
-            <span className="badge mb-2">{article.category.name}</span>
+            <span className="font-medium text-aksen">{article.category.name}</span>
           )}
-          <h3 className="mb-2 line-clamp-2 text-lg font-semibold text-black transition group-hover:text-navy">
-            {article.title}
-          </h3>
-          {article.excerpt && (
-            <p className="mb-3 line-clamp-2 text-sm text-black/70">
-              {article.excerpt}
-            </p>
-          )}
-          <div className="text-xs text-black/50">
-            {formatDate(article.publishedAt)}
-          </div>
-        </div>
+          {formatDate(article.publishedAt)}
+        </p>
+        <h3 className="judul-3 mt-1 transition-colors group-hover:text-aksen">{article.title}</h3>
+        {article.excerpt && (
+          <p className="mt-1.5 line-clamp-3 text-[15px] text-redup">{article.excerpt}</p>
+        )}
       </Link>
     </article>
   );
