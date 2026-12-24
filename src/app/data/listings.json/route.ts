@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { parseJsonArray } from '@/lib/json-fields';
-import { EXCERPT_CHARS, type IndexRow, type ListingIndex } from '@/lib/listing-index';
+import { EXCERPT_CHARS, roundCoord, type IndexRow, type ListingIndex } from '@/lib/listing-index';
 
 // Emitted as /data/listings.json by the static export.
 export const dynamic = 'force-static';
@@ -15,6 +15,7 @@ export async function GET() {
         name: true, slug: true, shortDescription: true, description: true, address: true,
         featuredImageUrl: true, rating: true, priceRange: true, isFeatured: true,
         categoryId: true, cityId: true, facilities: true, createdAt: true,
+        latitude: true, longitude: true,
       },
     }),
   ]);
@@ -43,6 +44,9 @@ export async function GET() {
       l.categoryId ? catPos.get(l.categoryId) ?? -1 : -1,
       l.cityId ? cityPos.get(l.cityId) ?? -1 : -1,
       facs, l.createdAt.getTime(),
+      ...(l.latitude != null && l.longitude != null
+        ? ([roundCoord(l.latitude), roundCoord(l.longitude)] as [number, number])
+        : ([] as [])),
     ];
   });
 

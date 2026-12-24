@@ -52,7 +52,8 @@ export function parseOpeningHours(raw: string | null | undefined): OpeningHoursR
       label: DAY_LABELS[day.toLowerCase()] ?? day,
       hours: rangeText(value),
     }))
-    .filter((row) => row.hours);
+    // Some imported rows hold a broken time such as "00:00-No:ne".
+    .filter((row) => row.hours && !/no:?ne/i.test(row.hours));
 }
 
 /** One-line summary for list cards. */

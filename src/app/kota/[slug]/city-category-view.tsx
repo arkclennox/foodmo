@@ -88,7 +88,7 @@ export async function CityCategoryPageView({
     listListings({
       citySlug: slug,
       categorySlug,
-      sort: 'rating',
+      sort: 'photo',
       page,
       limit: DEFAULT_PAGE_SIZE,
     }),

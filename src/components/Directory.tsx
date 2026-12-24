@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { DirectoryLayout, type DirectoryOptions } from './DirectoryLayout';
 import { DirectoryView } from './DirectoryView';
 import type { ListingCardData } from './ListingCard';
-import type { DirectoryState } from '@/lib/listing-index';
+import { DEFAULT_SORT, type DirectoryState } from '@/lib/listing-index';
 
 /**
  * Server wrapper: the static HTML contains one page of the unfiltered list
@@ -27,7 +27,7 @@ export function Directory({
     city: options.fixed?.city ?? '',
     price: '',
     facility: '',
-    sort: 'latest',
+    sort: DEFAULT_SORT,
   };
   return (
     <Suspense

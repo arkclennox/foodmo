@@ -8,12 +8,14 @@
  * position.
  */
 import type { ListingCardData } from '@/components/ListingCard';
+import { PRICE_RANGES } from './constants';
 
 // [name, slug, excerpt, address, image, rating, price, featured(0|1),
-//  categoryIdx(-1 = none), cityIdx(-1 = none), facilityIdxs, createdAt(ms)]
+//  categoryIdx(-1 = none), cityIdx(-1 = none), facilityIdxs, createdAt(ms),
+//  latitude, longitude (both absent when unknown)]
 export type IndexRow = [
   string, string, string, string, string | null, number, string | null, 0 | 1,
-  number, number, number[], number,
+  number, number, number[], number, number?, number?,
 ];
 
 export type ListingIndex = {
@@ -34,6 +36,12 @@ export type DirectoryState = {
 
 export const EXCERPT_CHARS = 120;
 
+/** Five decimals is about one metre; the rest only makes the index heavier. */
+export const roundCoord = (n: number) => Math.round(n * 1e5) / 1e5;
+
+/** Photos first: the order of every prebuilt list, so it never appears in the URL. */
+export const DEFAULT_SORT = 'photo';
+
 function rowToCard(index: ListingIndex, r: IndexRow): ListingCardData {
   const cat = r[8] >= 0 ? index.categories[r[8]] : null;
   const city = r[9] >= 0 ? index.cities[r[9]] : null;
@@ -50,10 +58,15 @@ function rowToCard(index: ListingIndex, r: IndexRow): ListingCardData {
     isFeatured: r[7] === 1,
     category: cat ? { slug: cat[0], name: cat[1] } : null,
     city: city ? { slug: city[0], name: city[1] } : null,
+    coords: r[12] !== undefined && r[13] !== undefined ? [r[12], r[13]] : null,
   };
 }
 
-/** Same filter + sort semantics as listListings() in lib/queries.ts. */
+/**
+ * Same filter + sort semantics as listListings() in lib/queries.ts, except the
+ * search: every word must appear somewhere in the name, excerpt, address,
+ * category, city or facilities, so "kopi bandung" works.
+ */
 export function queryIndex(
   index: ListingIndex,
   state: DirectoryState,
@@ -63,16 +76,19 @@ export function queryIndex(
   const catIdx = state.category ? index.categories.findIndex((c) => c[0] === state.category) : -2;
   const cityIdx = state.city ? index.cities.findIndex((c) => c[0] === state.city) : -2;
   const facIdx = state.facility ? index.facilities.indexOf(state.facility) : -2;
-  const q = state.search.trim().toLocaleLowerCase('id-ID');
+  const words = state.search.toLocaleLowerCase('id-ID').split(/\s+/).filter(Boolean);
 
   let rows = index.rows.filter((r) => {
     if (catIdx !== -2 && r[8] !== catIdx) return false;
     if (cityIdx !== -2 && r[9] !== cityIdx) return false;
     if (state.price && r[6] !== state.price) return false;
     if (facIdx !== -2 && !r[10].includes(facIdx)) return false;
-    if (q) {
-      const hay = `${r[0]}\n${r[2]}\n${r[3]}`.toLocaleLowerCase('id-ID');
-      if (!hay.includes(q)) return false;
+    if (words.length > 0) {
+      const cat = r[8] >= 0 ? index.categories[r[8]][1] : '';
+      const city = r[9] >= 0 ? index.cities[r[9]][1] : '';
+      const facs = r[10].map((i) => index.facilities[i]).join('\n');
+      const hay = `${r[0]}\n${r[2]}\n${r[3]}\n${cat}\n${city}\n${facs}`.toLocaleLowerCase('id-ID');
+      if (!words.every((w) => hay.includes(w))) return false;
     }
     return true;
   });
@@ -85,11 +101,22 @@ export function queryIndex(
     case 'name':
       rows = rows.sort((a, b) => a[0].localeCompare(b[0], 'id-ID'));
       break;
+    case 'price': {
+      const rank = (r: IndexRow) => {
+        const i = PRICE_RANGES.findIndex((p) => p === r[6]);
+        return i === -1 ? PRICE_RANGES.length : i;
+      };
+      rows = rows.sort((a, b) => rank(a) - rank(b) || byLatest(a, b));
+      break;
+    }
     case 'featured':
       rows = rows.sort((a, b) => b[7] - a[7] || byLatest(a, b));
       break;
-    default:
+    case 'latest':
       rows = rows.sort(byLatest);
+      break;
+    default: // 'photo'
+      rows = rows.sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0) || byLatest(a, b));
   }
 
   const total = rows.length;
@@ -112,6 +139,8 @@ export function toCardData(l: {
   isFeatured: boolean;
   category: { name: string; slug: string } | null;
   city: { name: string; slug: string } | null;
+  latitude: number | null;
+  longitude: number | null;
 }): ListingCardData {
   return {
     id: l.id,
@@ -126,5 +155,9 @@ export function toCardData(l: {
     isFeatured: l.isFeatured,
     category: l.category,
     city: l.city,
+    coords:
+      l.latitude != null && l.longitude != null
+        ? [roundCoord(l.latitude), roundCoord(l.longitude)]
+        : null,
   };
 }

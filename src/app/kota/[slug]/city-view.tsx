@@ -44,7 +44,7 @@ export async function CityPageView({ slug, page = 1 }: { slug: string; page?: nu
   const [categories, facilities, result, popularCategories, topList] = await Promise.all([
     listCategories('listing'),
     listFacilities(),
-    listListings({ citySlug: slug, sort: 'latest', page, limit: DEFAULT_PAGE_SIZE }),
+    listListings({ citySlug: slug, sort: 'photo', page, limit: DEFAULT_PAGE_SIZE }),
     listCityPopularCategories(city.id, 12),
     page === 1
       ? prisma.listing.findMany({

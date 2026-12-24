@@ -4,19 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DirectoryLayout, type DirectoryOptions } from './DirectoryLayout';
 import type { ListingCardData } from './ListingCard';
-import { queryIndex, type DirectoryState, type ListingIndex } from '@/lib/listing-index';
-
-let indexPromise: Promise<ListingIndex> | null = null;
-function loadIndex(): Promise<ListingIndex> {
-  indexPromise ??= fetch('/data/listings.json').then((r) => {
-    if (!r.ok) throw new Error(`index ${r.status}`);
-    return r.json() as Promise<ListingIndex>;
-  });
-  indexPromise.catch(() => {
-    indexPromise = null; // allow a retry on the next navigation
-  });
-  return indexPromise;
-}
+import { DEFAULT_SORT, queryIndex, type DirectoryState, type ListingIndex } from '@/lib/listing-index';
+import { loadListingIndex } from '@/lib/load-listing-index';
 
 /**
  * Directory search/filter/sort/pagination for the static site. The default
@@ -41,7 +30,7 @@ export function DirectoryView({
     city: options.fixed?.city ?? sp.get('city') ?? '',
     price: sp.get('price') ?? '',
     facility: sp.get('facility') ?? '',
-    sort: sp.get('sort') || 'latest',
+    sort: sp.get('sort') || DEFAULT_SORT,
   };
   // On /<base>/halaman/<n> the path sets the page; a query string (filters or
   // ?page=) starts from its own page 1.
@@ -54,7 +43,7 @@ export function DirectoryView({
         : initialPage;
   const isDefault =
     page === initialPage &&
-    state.sort === 'latest' &&
+    state.sort === DEFAULT_SORT &&
     !state.search &&
     !state.price &&
     !state.facility &&
@@ -66,7 +55,7 @@ export function DirectoryView({
   useEffect(() => {
     if (isDefault || index) return;
     let alive = true;
-    loadIndex()
+    loadListingIndex()
       .then((d) => alive && setIndex(d))
       .catch(() => alive && setFailed(true));
     return () => {
@@ -84,13 +73,6 @@ export function DirectoryView({
   if (isDefault) {
     return <DirectoryLayout options={options} state={state} page={initialPage} {...initial} />;
   }
-  if (failed) {
-    return (
-      <div className="card px-6 py-16 text-center text-black/70">
-        Gagal memuat data. Periksa koneksi lalu muat ulang halaman.
-      </div>
-    );
-  }
   return (
     <DirectoryLayout
       options={options}
@@ -100,6 +82,7 @@ export function DirectoryView({
       total={result?.total ?? 0}
       totalPages={result?.totalPages ?? 1}
       loading={!result}
+      failed={failed}
     />
   );
 }

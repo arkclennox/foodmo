@@ -3,7 +3,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { Directory } from '@/components/Directory';
 import { buildMetadata } from '@/lib/seo';
 import { prisma } from '@/lib/db';
-import { listCategories, listCities, listFacilities, listListings } from '@/lib/queries';
+import { getHomepageCities, listCategories, listCities, listFacilities, listListings } from '@/lib/queries';
 import { DEFAULT_PAGE_SIZE } from '@/lib/constants';
 import { toCardData } from '@/lib/listing-index';
 
@@ -20,28 +20,29 @@ export async function directoryMetadata(page = 1): Promise<Metadata> {
 }
 
 export async function DirectoryPageView({ page = 1 }: { page?: number }) {
-  const [categories, cities, facilities, result] = await Promise.all([
+  const [categories, cities, facilities, result, popularCities] = await Promise.all([
     listCategories('listing'),
     listCities(),
     listFacilities(),
-    listListings({ sort: 'latest', page, limit: DEFAULT_PAGE_SIZE }),
+    listListings({ sort: 'photo', page, limit: DEFAULT_PAGE_SIZE }),
+    getHomepageCities(),
   ]);
 
   return (
-    <div className="section py-8">
-      <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Direktori' }]} />
-      <div className="mb-6">
-        <h1 className="text-3xl font-semibold text-black">Direktori Tempat Makan</h1>
-        <p className="mt-1 text-black/70">
-          Filter berdasarkan kota, kategori, harga, dan fasilitas untuk menyesuaikan pencarian.
-        </p>
-      </div>
+    <div className="wadah pb-24 pt-5">
+      <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Jelajah' }]} />
       <Directory
         options={{
           basePath: '/tempat-makan',
           categories: categories.map((c) => ({ slug: c.slug, name: c.name })),
           cities: cities.map((c) => ({ slug: c.slug, name: c.name })),
           facilities,
+          heading: {
+            label: `Jelajah · ${result.total.toLocaleString('id-ID')} tempat makan`,
+            title: 'Mau makan di mana?',
+          },
+          kebutuhan: true,
+          tabKota: popularCities.slice(0, 4).map((c) => ({ slug: c.slug, name: c.name })),
         }}
         initial={{
           items: result.items.map(toCardData),

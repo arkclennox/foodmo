@@ -15,25 +15,41 @@ export type ListingCardData = {
   isFeatured: boolean;
   category: { name: string; slug: string } | null;
   city: { name: string; slug: string } | null;
+  /** [latitude, longitude] when known. */
+  coords?: [number, number] | null;
 };
 
+/**
+ * `ringkas` is the tighter version for the directory: two cards fit side by
+ * side on a phone, and the excerpt only shows from the `sm` width up.
+ */
 export function ListingCard({
   listing,
   priority = false,
+  ringkas = false,
+  tanpaKutipan = false,
+  aktif = false,
+  onPeta,
 }: {
   listing: ListingCardData;
   priority?: boolean;
+  ringkas?: boolean;
+  tanpaKutipan?: boolean;
+  /** Marks the card whose location is on the map. */
+  aktif?: boolean;
+  onPeta?: () => void;
 }) {
-  const excerpt = listing.shortDescription || listing.description;
+  const excerpt = tanpaKutipan ? null : listing.shortDescription || listing.description;
   const place = [listing.category?.name, listing.city?.name].filter(Boolean).join(', ');
   const price = listing.priceRange
     ? (PRICE_RANGE_LABEL[listing.priceRange] ?? listing.priceRange)
     : null;
+  const ratio = ringkas ? 'aspect-[3/2]' : 'aspect-[4/3]';
 
   return (
-    <article>
+    <article className="relative min-w-0">
       <Link prefetch={false} href={`/tempat-makan/${listing.slug}`} className="group block">
-        <div className="relative aspect-[4/3] overflow-hidden bg-chip">
+        <div className={`relative overflow-hidden bg-chip ${ratio}`}>
           {listing.featuredImageUrl ? (
             <Image
               src={listing.featuredImageUrl}
@@ -47,9 +63,11 @@ export function ListingCard({
           ) : (
             <span
               aria-hidden="true"
-              className="absolute inset-0 flex items-end p-4 font-judul text-[32px] font-semibold leading-none text-redup"
+              className={`absolute inset-0 flex items-end font-judul font-semibold leading-none text-redup ${
+                ringkas ? 'p-3 text-[22px] sm:p-4 sm:text-[28px]' : 'p-4 text-[32px]'
+              } ${onPeta && listing.coords ? 'pb-16 sm:pb-16' : ''}`}
             >
-              <span className="line-clamp-4">{listing.name}</span>
+              <span className={ringkas ? 'line-clamp-2' : 'line-clamp-4'}>{listing.name}</span>
             </span>
           )}
           {listing.isFeatured && (
@@ -57,9 +75,14 @@ export function ListingCard({
               Pilihan Editor
             </span>
           )}
+          {aktif && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 bg-aksen" />}
         </div>
-        <div className="mt-3.5 flex items-baseline justify-between gap-3">
-          <h3 className="line-clamp-2 font-judul text-[26px] font-semibold leading-tight tracking-[-0.008em] transition-colors group-hover:text-aksen">
+        <div className={`flex items-baseline justify-between gap-2.5 ${ringkas ? 'mt-3' : 'mt-3.5'}`}>
+          <h3
+            className={`line-clamp-2 min-w-0 break-words font-judul font-semibold leading-tight tracking-[-0.008em] transition-colors group-hover:text-aksen ${
+              ringkas ? 'text-[21px] sm:text-[25px]' : 'text-[26px]'
+            }`}
+          >
             {listing.name}
           </h3>
           {listing.rating > 0 && (
@@ -72,14 +95,39 @@ export function ListingCard({
             </span>
           )}
         </div>
-        {excerpt && <p className="mt-0.5 line-clamp-2 text-[15px] text-redup">{excerpt}</p>}
+        {excerpt && (
+          <p
+            className={`mt-0.5 text-[15px] text-redup ${
+              ringkas ? 'hidden sm:line-clamp-2' : 'line-clamp-2'
+            }`}
+          >
+            {excerpt}
+          </p>
+        )}
         {(place || price) && (
-          <p className="mt-2 flex flex-wrap justify-between gap-x-3 text-[15px]">
+          <p
+            className={`flex flex-wrap justify-between gap-x-3 text-[15px] ${
+              ringkas ? 'mt-1 sm:mt-1.5' : 'mt-2'
+            }`}
+          >
             <span>{place}</span>
             {price && <span>{price}</span>}
           </p>
         )}
       </Link>
+      {onPeta && listing.coords && (
+        // Outside the link: a button may not sit inside an <a>.
+        <div className={`pointer-events-none absolute inset-x-0 top-0 ${ratio}`}>
+          <button
+            type="button"
+            onClick={onPeta}
+            aria-label={`Lihat ${listing.name} di peta`}
+            className="pointer-events-auto absolute bottom-2.5 right-2.5 h-11 bg-white px-3.5 text-sm font-medium transition-colors hover:text-aksen"
+          >
+            Peta
+          </button>
+        </div>
+      )}
     </article>
   );
 }

@@ -44,7 +44,7 @@ export async function CategoryPageView({ slug, page = 1 }: { slug: string; page?
   const [cities, facilities, result, relatedArticles] = await Promise.all([
     listCities(),
     listFacilities(),
-    listListings({ categorySlug: slug, sort: 'latest', page, limit: DEFAULT_PAGE_SIZE }),
+    listListings({ categorySlug: slug, sort: 'photo', page, limit: DEFAULT_PAGE_SIZE }),
     prisma.article.findMany({
       where: { status: 'published', category: { slug } },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],

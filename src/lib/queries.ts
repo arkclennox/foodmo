@@ -16,7 +16,8 @@ export type ListingQueryOptions = {
   citySlug?: string;
   priceRange?: string;
   facility?: string;
-  sort?: 'latest' | 'rating' | 'name' | 'featured';
+  /** 'photo' = places with a photo first, newest first within each group. */
+  sort?: 'photo' | 'latest' | 'rating' | 'name' | 'featured';
   page?: number;
   limit?: number;
   includeDrafts?: boolean;
@@ -50,6 +51,44 @@ async function listListingsUncached(opts: ListingQueryOptions) {
     ];
   }
 
+  const include = {
+    category: { select: { name: true, slug: true } },
+    city: { select: { name: true, slug: true } },
+  };
+
+  if (sort === 'photo') {
+    // Two ranges read as one list: every place with a photo, then the rest.
+    const withPhoto = { AND: [where, { featuredImageUrl: { not: null } }] };
+    const withoutPhoto = { AND: [where, { featuredImageUrl: null }] };
+    const newest = [{ createdAt: 'desc' as const }, { id: 'desc' as const }];
+    const skip = (page - 1) * limit;
+    const [photoTotal, total] = await Promise.all([
+      prisma.listing.count({ where: withPhoto }),
+      prisma.listing.count({ where }),
+    ]);
+    const first =
+      skip < photoTotal
+        ? await prisma.listing.findMany({ where: withPhoto, orderBy: newest, skip, take: limit, include })
+        : [];
+    const rest =
+      first.length < limit && total > photoTotal
+        ? await prisma.listing.findMany({
+            where: withoutPhoto,
+            orderBy: newest,
+            skip: Math.max(0, skip - photoTotal),
+            take: limit - first.length,
+            include,
+          })
+        : [];
+    return {
+      items: [...first, ...rest],
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
   let orderBy: Record<string, 'asc' | 'desc'> | Array<Record<string, 'asc' | 'desc'>>;
   switch (sort) {
     case 'rating':
@@ -74,10 +113,7 @@ async function listListingsUncached(opts: ListingQueryOptions) {
       orderBy,
       take: limit,
       skip: (page - 1) * limit,
-      include: {
-        category: { select: { name: true, slug: true } },
-        city: { select: { name: true, slug: true } },
-      },
+      include,
     }),
     prisma.listing.count({ where }),
   ]);
@@ -265,6 +301,8 @@ export const listCities = unstable_cache(
   { revalidate: DAY, tags: ['cities'] }
 );
 
+const MIN_FACILITY_LISTINGS = 50;
+
 export const listFacilities = unstable_cache(
   async () => {
     const rows = await prisma.listing.findMany({
@@ -274,50 +312,47 @@ export const listFacilities = unstable_cache(
       },
       select: { facilities: true },
     });
-    const set = new Set<string>();
+    const counts = new Map<string, number>();
     for (const r of rows) {
       for (const f of parseJsonArray<string>(r.facilities)) {
         const v = f.trim();
-        if (v) set.add(v);
+        if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
       }
     }
-    return Array.from(set).sort();
+    // The raw data has hundreds of one-off values; a filter only needs the common ones.
+    return Array.from(counts)
+      .filter(([name, n]) => n >= MIN_FACILITY_LISTINGS && /\p{L}/u.test(name))
+      .map(([name]) => name)
+      .sort();
   },
-  ['facilities-list'],
+  ['facilities-common-names'],
   { revalidate: DAY, tags: ['facilities', 'listings'] }
 );
 
 // --- HOMEPAGE CACHED QUERIES ---
 
-export const getHomepageLatestListings = unstable_cache(
-  async () => {
-    return prisma.listing.findMany({
-      where: { status: 'published' },
-      orderBy: { createdAt: 'desc' },
-      take: 8,
-      include: {
-        category: { select: { name: true, slug: true } },
-        city: { select: { name: true, slug: true } },
-      },
-    });
-  },
-  ['homepage-latest-listings'],
-  { revalidate: HOUR, tags: ['listings', 'listings-list'] }
-);
+const CARD_INCLUDE = {
+  category: { select: { name: true, slug: true } },
+  city: { select: { name: true, slug: true } },
+};
+
+/** Editor's picks in the order they appear; other picks only fill empty spots. */
+const EDITOR_SLUGS = ['seasonal-tastes-at-the-westin-jakarta', 'vk-scbd', 'lucky-cat-coffee-kitchen'];
 
 export const getHomepageFeaturedListings = unstable_cache(
   async () => {
-    return prisma.listing.findMany({
-      where: { status: 'published', isFeatured: true },
+    const picks = await prisma.listing.findMany({
+      where: { status: 'published', isFeatured: true, featuredImageUrl: { not: null } },
       orderBy: { createdAt: 'desc' },
-      take: 4,
-      include: {
-        category: { select: { name: true, slug: true } },
-        city: { select: { name: true, slug: true } },
-      },
+      include: CARD_INCLUDE,
     });
+    const rank = (slug: string) => {
+      const i = EDITOR_SLUGS.indexOf(slug);
+      return i === -1 ? EDITOR_SLUGS.length : i;
+    };
+    return picks.sort((x, y) => rank(x.slug) - rank(y.slug)).slice(0, 3);
   },
-  ['homepage-featured-listings'],
+  ['homepage-editor-picks'],
   { revalidate: HOUR, tags: ['listings', 'listings-list'] }
 );
 
@@ -346,28 +381,92 @@ export const getHomepageStats = unstable_cache(
   { revalidate: HOUR, tags: ['listings', 'listings-list', 'cities', 'categories'] }
 );
 
-export const getHomepagePopularCategories = unstable_cache(
+/**
+ * Category tiles on the home page, in this order. The second value is the place
+ * whose photo is used; if it is gone, the newest place with a photo steps in.
+ */
+const HOMEPAGE_CATEGORIES: Array<[category: string, photoOf: string]> = [
+  ['restoran', 'literica-resto-cafe'],
+  ['kafe', 'loko-cafe-malioboro'],
+  ['rumah-makan', 'warun-bu-miati'],
+  ['warung-makan', ''],
+  ['kedai-kopi', 'simetri-coffee-roaster'],
+  ['seafood', 'wiro-sableng-garden'],
+  ['bakso', 'istana-bakwan-malang-arema-jaya'],
+  ['mie-ayam', 'mie-ayam-pakde-min-blok-m'],
+];
+
+export const getHomepageCategories = unstable_cache(
   async () => {
-    return prisma.category.findMany({
-      where: { type: 'listing', listings: { some: { status: 'published' } } },
-      orderBy: { listings: { _count: 'desc' } },
-      take: 8,
-    });
+    const tiles = await Promise.all(
+      HOMEPAGE_CATEGORIES.map(async ([slug, photoOf]) => {
+        const withPhoto = { status: 'published', category: { slug }, featuredImageUrl: { not: null } };
+        const select = { featuredImageUrl: true };
+        const [category, chosen] = await Promise.all([
+          prisma.category.findFirst({
+            where: { slug, type: 'listing', listings: { some: { status: 'published' } } },
+            select: { name: true, slug: true },
+          }),
+          prisma.listing.findFirst({ where: { ...withPhoto, slug: photoOf }, select }),
+        ]);
+        if (!category) return null;
+        const place =
+          chosen ??
+          (await prisma.listing.findFirst({
+            where: withPhoto,
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            select,
+          }));
+        return { ...category, image: place?.featuredImageUrl ?? null };
+      }),
+    );
+    return tiles.filter((t) => t !== null);
   },
-  ['homepage-popular-categories'],
+  ['homepage-category-tiles'],
   { revalidate: HOUR, tags: ['categories', 'listings', 'listings-list'] }
 );
 
-export const getHomepagePopularCities = unstable_cache(
+/** The biggest cities; the first four come with places to show in the tabs. */
+export const getHomepageCities = unstable_cache(
   async () => {
-    return prisma.city.findMany({
+    const cities = await prisma.city.findMany({
       where: { listings: { some: { status: 'published' } } },
       orderBy: { listings: { _count: 'desc' } },
-      take: 8,
+      take: 12,
+      select: { id: true, name: true, slug: true },
     });
+    const places = await Promise.all(
+      cities.slice(0, 4).map((c) =>
+        prisma.listing.findMany({
+          where: { status: 'published', cityId: c.id, featuredImageUrl: { not: null } },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 6,
+          include: CARD_INCLUDE,
+        }),
+      ),
+    );
+    return cities.map((c, i) => ({ name: c.name, slug: c.slug, places: places[i] ?? [] }));
   },
-  ['homepage-popular-cities'],
+  ['homepage-cities'],
   { revalidate: HOUR, tags: ['cities', 'listings', 'listings-list'] }
+);
+
+/** Places whose own photo opens the home page. Unpublished ones are skipped. */
+const HERO_SLUGS = ['warung-indonesia', 'de-grote-cafe-2', 'jetski-cafe-2'];
+
+export const getHomepageHero = unstable_cache(
+  async () => {
+    const places = await prisma.listing.findMany({
+      where: { slug: { in: HERO_SLUGS }, status: 'published', featuredImageUrl: { not: null } },
+      select: {
+        name: true, slug: true, featuredImageUrl: true, isFeatured: true,
+        city: { select: { name: true } },
+      },
+    });
+    return HERO_SLUGS.map((s) => places.find((p) => p.slug === s)).filter((p) => p !== undefined);
+  },
+  ['homepage-hero-three'],
+  { revalidate: HOUR, tags: ['listings', 'listings-list'] }
 );
 
 export type CityCategoryPair = {
