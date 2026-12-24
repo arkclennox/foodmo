@@ -55,7 +55,7 @@ export function Pagination({
               aria-current={p === page ? 'page' : undefined}
               // Neighbours two steps away do not fit on a phone.
               className={`h-11 min-w-[40px] place-items-center px-1.5 text-[15px] font-medium transition-colors sm:min-w-[44px] ${
-                Math.abs(p - page) === 2 && p !== 1 && p !== totalPages ? 'hidden sm:grid' : 'grid'
+                totalPages > 5 && Math.abs(p - page) === 2 && p !== 1 && p !== totalPages ? 'hidden sm:grid' : 'grid'
               } ${p === page ? 'bg-navy text-white' : 'hover:text-aksen'}`}
             >
               {p}

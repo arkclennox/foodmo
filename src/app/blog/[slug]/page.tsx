@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Breadcrumb } from '@/components/Breadcrumb';
-import { ArticleCard } from '@/components/ArticleCard';
+import { ArticleCard, formatDate } from '@/components/ArticleCard';
 import { ListingCard } from '@/components/ListingCard';
+import { TULISAN } from '@/components/Tulisan';
+import { daftarIsi } from '@/lib/daftar-isi';
 import { buildMetadata, siteUrl } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import { findArticleBySlug, listArticles } from '@/lib/queries';
@@ -55,17 +57,6 @@ function toIsoString(value: Date | string | null | undefined): string | undefine
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-function formatDate(value: Date | string | null): string {
-  if (!value) return '';
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(d);
-}
-
 export default async function ArticleDetailPage({
   params,
 }: {
@@ -75,11 +66,15 @@ export default async function ArticleDetailPage({
   const article = await findArticleBySlug(slug);
   if (!article) notFound();
 
-  const related = await listArticles({
-    categorySlug: article.category?.slug,
-    limit: 4,
-  });
-  const relatedItems = related.items.filter((a) => a.id !== article.id).slice(0, 3);
+  const [related, latest] = await Promise.all([
+    listArticles({ categorySlug: article.category?.slug, limit: 4 }),
+    listArticles({ limit: 4 }),
+  ]);
+  // Same category first, then the newest ones until there are three.
+  const relatedItems = [...related.items, ...latest.items]
+    .filter((a, i, all) => a.id !== article.id && all.findIndex((b) => b.id === a.id) === i)
+    .slice(0, 3);
+  const { html, isi } = daftarIsi(article.contentHtml);
 
   const isOrgAuthor =
     !article.authorName || /^(tim\s+)?foodmo$/i.test(article.authorName.trim());
@@ -108,65 +103,86 @@ export default async function ArticleDetailPage({
   ]);
 
   return (
-    <div className="section py-8">
-      <Breadcrumb
-        items={[
-          { label: 'Beranda', href: '/' },
-          { label: 'Blog', href: '/blog' },
-          { label: article.title },
-        ]}
-      />
-      <article className="mx-auto max-w-3xl">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          {article.category && (
-            <span className="badge">{article.category.name}</span>
+    <>
+      <article>
+        <header className="wadah pt-5">
+          <Breadcrumb
+            items={[
+              { label: 'Beranda', href: '/' },
+              { label: 'Blog', href: '/blog' },
+              { label: article.category?.name ?? article.title },
+            ]}
+          />
+          <h1 className="judul-1 max-w-[1080px] break-words pt-3 !text-[clamp(42px,5.6vw,80px)]">{article.title}</h1>
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+            {article.excerpt && (
+              <p className="max-w-[640px] text-xl leading-normal text-redup">{article.excerpt}</p>
+            )}
+            <p className="text-[15px]">
+              {[article.authorName, formatDate(article.publishedAt)].filter(Boolean).join(', ')}
+            </p>
+          </div>
+          {article.featuredImageUrl && (
+            <div className="relative mt-9 aspect-[3/2] w-full overflow-hidden bg-chip md:aspect-[16/8]">
+              <Image
+                src={article.featuredImageUrl}
+                alt={article.title}
+                fill
+                sizes="(max-width: 1312px) 100vw, 1312px"
+                className="object-cover"
+                priority
+              />
+            </div>
           )}
-          <span className="text-sm text-black/60">
-            {formatDate(article.publishedAt)}
-          </span>
-          {article.authorName && (
-            <span className="text-sm text-black/60">· Oleh {article.authorName}</span>
+        </header>
+
+        <div className="wadah grid items-start gap-x-[72px] gap-y-8 pt-[clamp(40px,5vw,72px)] lg:grid-cols-[minmax(0,1fr),minmax(0,2.4fr)]">
+          {isi.length > 1 ? (
+            <nav aria-label="Isi artikel" className="min-w-0 lg:sticky lg:top-8">
+              <h2 className="mb-2 !font-sans text-[15px] font-medium">Isi artikel</h2>
+              <ol className="text-[15px] leading-normal">
+                {isi.map((b) => (
+                  <li key={b.id} className="border-t border-garis">
+                    <a href={`#${b.id}`} className="block py-[11px] text-redup transition-colors hover:text-aksen">
+                      {b.teks}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          ) : (
+            <div className="hidden lg:block" />
           )}
-        </div>
-        <h1 className="text-3xl font-semibold text-black sm:text-4xl">{article.title}</h1>
-        {article.excerpt && (
-          <p className="mt-3 text-lg text-black/70">{article.excerpt}</p>
-        )}
-        {article.featuredImageUrl && (
-          <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden">
-            <Image
-              src={article.featuredImageUrl}
-              alt={article.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 800px"
-              className="object-cover"
-              priority
+          <div className="min-w-0 max-w-[680px]">
+            <div
+              className={`${TULISAN} text-lg leading-[1.7] prose-h2:text-[clamp(32px,3.07vw,43px)] md:text-[19px]`}
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: html }}
             />
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-garis pt-5 text-[15px]">
+              <p className="flex flex-wrap gap-x-3 text-redup">
+                {article.tags.map((t) => (
+                  <span key={t}>#{t.replace(/\s+/g, '')}</span>
+                ))}
+              </p>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${article.title}\n${siteUrl(`/blog/${article.slug}`)}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tombol-tautan !text-[15px]"
+              >
+                Kirim ke WhatsApp
+              </a>
+            </div>
+            <AdsterraBanner className="mt-10" />
           </div>
-        )}
-        <div
-          className="prose prose-navy mt-8 max-w-none text-black/85"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: article.contentHtml }}
-        />
-
-        {article.tags.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-2">
-            {article.tags.map((t) => (
-              <span key={t} className="badge-outline">
-                #{t}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <AdsterraBanner className="mt-10" />
+        </div>
       </article>
 
       {article.relatedListings.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold text-black">Tempat makan yang dibahas</h2>
-          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="wadah pt-bagian">
+          <h2 className="judul-2 mb-7">Tempat yang dibahas</h2>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {article.relatedListings.map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
@@ -177,9 +193,14 @@ export default async function ArticleDetailPage({
       <AdsterraNative className="mt-12" />
 
       {relatedItems.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-4 text-xl font-semibold text-black">Artikel lainnya</h2>
-          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="wadah pt-bagian">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <h2 className="judul-2">Lanjut baca</h2>
+            <Link prefetch={false} href="/blog" className="tombol-tautan">
+              Semua artikel
+            </Link>
+          </div>
+          <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {relatedItems.map((a) => (
               <ArticleCard key={a.id} article={a} />
             ))}
@@ -197,6 +218,6 @@ export default async function ArticleDetailPage({
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbs) }}
       />
-    </div>
+    </>
   );
 }

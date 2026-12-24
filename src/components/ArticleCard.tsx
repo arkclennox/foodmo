@@ -11,7 +11,7 @@ export type ArticleCardData = {
   category: { name: string; slug: string } | null;
 };
 
-function formatDate(value: Date | string | null): string {
+export function formatDate(value: Date | string | null): string {
   if (!value) return '';
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return '';

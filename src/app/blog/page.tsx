@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { BlogView } from '@/components/BlogView';
 import { buildMetadata } from '@/lib/seo';
-import { listCategories } from '@/lib/queries';
 import { prisma } from '@/lib/db';
 
 export const revalidate = 600;
@@ -15,9 +14,7 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default async function BlogIndexPage() {
-  const [categories, articles] = await Promise.all([
-    listCategories(),
-    prisma.article.findMany({
+  const articles = await prisma.article.findMany({
       where: { status: 'published' },
       orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
       select: {
@@ -29,21 +26,21 @@ export default async function BlogIndexPage() {
         publishedAt: true,
         category: { select: { name: true, slug: true } },
       },
-    }),
-  ]);
+  });
+  // Only the categories that have articles, most used first.
+  const jumlah = new Map<string, { slug: string; name: string; n: number }>();
+  for (const { category: c } of articles) {
+    if (c) jumlah.set(c.slug, { ...c, n: (jumlah.get(c.slug)?.n ?? 0) + 1 });
+  }
+  const categories = [...jumlah.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
 
   return (
-    <div className="section py-8">
+    <div className="wadah pt-5">
       <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Blog' }]} />
-      <header className="mb-6">
-        <h1 className="text-3xl font-semibold text-black">Blog Kuliner</h1>
-        <p className="mt-1 text-black/70">
-          Artikel dan berita kuliner pilihan untuk menemani petualangan rasamu.
-        </p>
-      </header>
+      <h1 className="judul-1 pb-6 pt-3">Bacaan sebelum makan</h1>
       <BlogView
         articles={articles.map((a) => ({ ...a, publishedAt: a.publishedAt?.toISOString() ?? null }))}
-        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+        categories={categories.map(({ slug, name }) => ({ slug, name }))}
         pageSize={9}
       />
     </div>

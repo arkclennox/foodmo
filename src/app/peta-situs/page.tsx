@@ -50,45 +50,45 @@ export default async function PetaSitusPage() {
   const { cities, categories, latestArticles, featuredListings } = await getSitemapData();
 
   return (
-    <div className="section py-8">
+    <div className="wadah pt-5">
       <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Peta Situs' }]} />
-      <header className="mb-8">
-        <h1 className="text-3xl font-semibold text-black">Peta Situs</h1>
-        <p className="mt-2 max-w-3xl text-black/70">
+      <header className="pb-12 pt-3">
+        <h1 className="judul-1">Peta Situs</h1>
+        <p className="mt-5 max-w-[640px] text-lg text-redup">
           Daftar halaman penting di FoodMo. Untuk peta situs XML mesin pencari, lihat{' '}
-          <a href="/sitemap.xml" className="text-navy hover:underline">
+          <a href="/sitemap.xml" className="underline underline-offset-4 hover:text-aksen">
             /sitemap.xml
           </a>
           .
         </p>
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">Halaman Utama</h2>
-          <ul className="space-y-1.5 text-sm">
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">Halaman Utama</h2>
+          <ul className="text-base">
             <li>
-              <Link prefetch={false} href="/" className="text-navy hover:underline">
+              <Link prefetch={false} href="/" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Beranda
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/tempat-makan" className="text-navy hover:underline">
+              <Link prefetch={false} href="/tempat-makan" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Direktori Tempat Makan
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/kota" className="text-navy hover:underline">
+              <Link prefetch={false} href="/kota" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Jelajahi Kota
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/kategori" className="text-navy hover:underline">
+              <Link prefetch={false} href="/kategori" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Jelajahi Kategori
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/blog" className="text-navy hover:underline">
+              <Link prefetch={false} href="/blog" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Blog Kuliner
               </Link>
             </li>
@@ -96,40 +96,40 @@ export default async function PetaSitusPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">Tentang & Kebijakan</h2>
-          <ul className="space-y-1.5 text-sm">
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">Tentang & Kebijakan</h2>
+          <ul className="text-base">
             <li>
-              <Link prefetch={false} href="/about" className="text-navy hover:underline">
+              <Link prefetch={false} href="/about" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Tentang FoodMo
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/contact" className="text-navy hover:underline">
+              <Link prefetch={false} href="/contact" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Kontak
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/editorial" className="text-navy hover:underline">
+              <Link prefetch={false} href="/editorial" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Pedoman Editorial
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/koreksi-data" className="text-navy hover:underline">
+              <Link prefetch={false} href="/koreksi-data" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Kebijakan Koreksi Data
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/disclaimer" className="text-navy hover:underline">
+              <Link prefetch={false} href="/disclaimer" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Disclaimer
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/privacy-policy" className="text-navy hover:underline">
+              <Link prefetch={false} href="/privacy-policy" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Kebijakan Privasi
               </Link>
             </li>
             <li>
-              <Link prefetch={false} href="/terms-of-service" className="text-navy hover:underline">
+              <Link prefetch={false} href="/terms-of-service" className="inline-block py-1.5 transition-colors hover:text-aksen">
                 Syarat &amp; Ketentuan
               </Link>
             </li>
@@ -137,16 +137,16 @@ export default async function PetaSitusPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">
             Kota ({cities.length})
           </h2>
           {cities.length === 0 ? (
-            <p className="text-sm text-black/60">Belum ada kota dengan listing aktif.</p>
+            <p className="text-redup">Belum ada kota dengan listing aktif.</p>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-4 text-base sm:grid-cols-3">
               {cities.map((c) => (
                 <li key={c.slug}>
-                  <Link prefetch={false} href={`/kota/${c.slug}`} className="text-navy hover:underline">
+                  <Link prefetch={false} href={`/kota/${c.slug}`} className="inline-block py-1.5 transition-colors hover:text-aksen">
                     {c.name}
                   </Link>
                 </li>
@@ -156,16 +156,16 @@ export default async function PetaSitusPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">
             Kategori ({categories.length})
           </h2>
           {categories.length === 0 ? (
-            <p className="text-sm text-black/60">Belum ada kategori dengan listing aktif.</p>
+            <p className="text-redup">Belum ada kategori dengan listing aktif.</p>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-4 text-base sm:grid-cols-3">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <Link prefetch={false} href={`/kategori/${c.slug}`} className="text-navy hover:underline">
+                  <Link prefetch={false} href={`/kategori/${c.slug}`} className="inline-block py-1.5 transition-colors hover:text-aksen">
                     {c.name}
                   </Link>
                 </li>
@@ -175,16 +175,16 @@ export default async function PetaSitusPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">Tempat Makan Pilihan</h2>
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">Tempat Makan Pilihan</h2>
           {featuredListings.length === 0 ? (
-            <p className="text-sm text-black/60">Belum ada tempat makan pilihan.</p>
+            <p className="text-redup">Belum ada tempat makan pilihan.</p>
           ) : (
-            <ul className="space-y-1.5 text-sm">
+            <ul className="text-base">
               {featuredListings.map((l) => (
                 <li key={l.slug}>
                   <Link prefetch={false}
                     href={`/tempat-makan/${l.slug}`}
-                    className="text-navy hover:underline"
+                    className="inline-block py-1.5 transition-colors hover:text-aksen"
                   >
                     {l.name}
                   </Link>
@@ -192,31 +192,31 @@ export default async function PetaSitusPage() {
               ))}
             </ul>
           )}
-          <p className="mt-3 text-sm">
-            <Link prefetch={false} href="/tempat-makan" className="text-navy hover:underline">
-              Lihat semua tempat makan →
+          <p className="mt-3 font-medium underline underline-offset-4">
+            <Link prefetch={false} href="/tempat-makan" className="inline-block py-1.5 transition-colors hover:text-aksen">
+              Lihat semua tempat makan
             </Link>
           </p>
         </section>
 
         <section>
-          <h2 className="mb-3 text-lg font-semibold text-black">Artikel Terbaru</h2>
+          <h2 className="judul-3 mb-3 border-b border-garis pb-3">Artikel Terbaru</h2>
           {latestArticles.length === 0 ? (
-            <p className="text-sm text-black/60">Belum ada artikel.</p>
+            <p className="text-redup">Belum ada artikel.</p>
           ) : (
-            <ul className="space-y-1.5 text-sm">
+            <ul className="text-base">
               {latestArticles.map((a) => (
                 <li key={a.slug}>
-                  <Link prefetch={false} href={`/blog/${a.slug}`} className="text-navy hover:underline">
+                  <Link prefetch={false} href={`/blog/${a.slug}`} className="inline-block py-1.5 transition-colors hover:text-aksen">
                     {a.title}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-sm">
-            <Link prefetch={false} href="/blog" className="text-navy hover:underline">
-              Lihat semua artikel →
+          <p className="mt-3 font-medium underline underline-offset-4">
+            <Link prefetch={false} href="/blog" className="inline-block py-1.5 transition-colors hover:text-aksen">
+              Lihat semua artikel
             </Link>
           </p>
         </section>

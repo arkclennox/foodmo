@@ -12,63 +12,64 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ContactPage() {
   return (
-    <div className="section max-w-4xl py-10">
+    <div className="wadah pt-5">
       <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Kontak' }]} />
-      <h1 className="mb-3 text-3xl font-semibold text-black">Hubungi Kami</h1>
-      <p className="mb-8 max-w-2xl text-black/70">
-        Punya pertanyaan, ingin mendaftarkan tempat usaha, ingin mengoreksi data tempat makan,
-        atau tertarik untuk bekerja sama? Isi form berikut atau kirim email langsung. Kami
-        biasanya merespon dalam <strong>1–3 hari kerja</strong>.
-      </p>
-      <div className="grid gap-8 lg:grid-cols-[1fr,320px]">
+      <header className="flex flex-col justify-between gap-x-12 gap-y-5 pb-12 pt-3 lg:flex-row lg:items-end">
+        <h1 className="judul-1">Hubungi Kami</h1>
+        <p className="max-w-[460px] text-lg leading-[1.6] text-redup">
+          Mau mendaftarkan tempat makan, membetulkan data, atau sekadar bertanya? Isi form ini atau kirim
+          email langsung. Biasanya kami balas dalam 1–3 hari kerja.
+        </p>
+      </header>
+      <div className="grid items-start gap-x-[clamp(40px,7vw,104px)] gap-y-12 lg:grid-cols-[1fr,360px]">
         <ContactForm />
-        <aside className="card space-y-5 p-5 text-sm">
-          <div>
-            <div className="font-semibold text-black">Email Umum</div>
-            <a href="mailto:hello@foodmo.id" className="text-navy hover:underline">
+        <aside className="divide-y divide-garis border-y border-garis">
+          <div className="py-5">
+            <div className="mb-1 font-medium">Email Umum</div>
+            <a href="mailto:hello@foodmo.id" className="font-medium underline underline-offset-4 transition-colors hover:text-aksen">
               hello@foodmo.id
             </a>
-            <p className="mt-1 text-black/60">
+            <p className="mt-1 text-[15px] text-redup">
               Pertanyaan umum, saran, atau pendaftaran listing tempat makan.
             </p>
           </div>
-          <div>
-            <div className="font-semibold text-black">Koreksi Data</div>
-            <a href="mailto:hello@foodmo.id?subject=Koreksi%20Data" className="text-navy hover:underline">
+          <div className="py-5">
+            <div className="mb-1 font-medium">Koreksi Data</div>
+            <a href="mailto:hello@foodmo.id?subject=Koreksi%20Data" className="font-medium underline underline-offset-4 transition-colors hover:text-aksen">
               hello@foodmo.id
             </a>
-            <p className="mt-1 text-black/60">
+            <p className="mt-1 text-[15px] text-redup">
               Subjek: &quot;Koreksi Data&quot;. Lihat{' '}
-              <Link prefetch={false} href="/koreksi-data" className="text-navy hover:underline">
+              <Link prefetch={false} href="/koreksi-data" className="font-medium underline underline-offset-4 transition-colors hover:text-aksen">
                 kebijakan koreksi
               </Link>{' '}
               untuk detail.
             </p>
           </div>
-          <div>
-            <div className="font-semibold text-black">Kerja Sama</div>
-            <p className="text-black/70">
-              Terbuka untuk partnership konten, sponsored listing, dan pemasangan iklan kuliner
-              yang relevan. Detail tarif & paket dikirim via email.
+          <div className="py-5">
+            <div className="mb-1 font-medium">Kerja Sama</div>
+            <p className="text-[15px] text-redup">
+              Terbuka untuk kerja sama konten dan pemasangan iklan kuliner yang relevan. Mendaftarkan
+              tempat makan selalu gratis.
             </p>
           </div>
-          <div>
-            <div className="font-semibold text-black">Privasi & Hukum</div>
-            <p className="text-black/70">
+          <div className="py-5">
+            <div className="mb-1 font-medium">Privasi & Hukum</div>
+            <p className="text-[15px] text-redup">
               Permintaan terkait data pribadi tunduk pada{' '}
-              <Link prefetch={false} href="/privacy-policy" className="text-navy hover:underline">
+              <Link prefetch={false} href="/privacy-policy" className="font-medium underline underline-offset-4 transition-colors hover:text-aksen">
                 kebijakan privasi
               </Link>{' '}
               dan{' '}
-              <Link prefetch={false} href="/terms-of-service" className="text-navy hover:underline">
+              <Link prefetch={false} href="/terms-of-service" className="font-medium underline underline-offset-4 transition-colors hover:text-aksen">
                 syarat &amp; ketentuan
               </Link>
               .
             </p>
           </div>
-          <div>
-            <div className="font-semibold text-black">Lokasi</div>
-            <p className="text-black/70">Indonesia (operasi remote).</p>
+          <div className="py-5">
+            <div className="mb-1 font-medium">Lokasi</div>
+            <p className="text-[15px] text-redup">Indonesia (operasi remote).</p>
           </div>
         </aside>
       </div>

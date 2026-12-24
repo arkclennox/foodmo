@@ -24,27 +24,27 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="card space-y-4 p-5">
+    <form onSubmit={onSubmit} className="flex flex-col gap-6 bg-lembut p-[clamp(20px,3vw,40px)]">
       <div>
-        <label htmlFor="contact-name" className="label-base">
+        <label htmlFor="contact-name" className="text-[15px] font-medium">
           Nama
         </label>
-        <input id="contact-name" name="name" required className="input-base" />
+        <input id="contact-name" name="name" required className="isian" />
       </div>
       <div>
-        <label htmlFor="contact-email" className="label-base">
+        <label htmlFor="contact-email" className="text-[15px] font-medium">
           Email
         </label>
-        <input id="contact-email" name="email" type="email" required className="input-base" />
+        <input id="contact-email" name="email" type="email" required className="isian" />
       </div>
       <div>
-        <label htmlFor="contact-subject" className="label-base">
+        <label htmlFor="contact-subject" className="text-[15px] font-medium">
           Subjek
         </label>
-        <input id="contact-subject" name="subject" className="input-base" />
+        <input id="contact-subject" name="subject" className="isian" />
       </div>
       <div>
-        <label htmlFor="contact-message" className="label-base">
+        <label htmlFor="contact-message" className="text-[15px] font-medium">
           Pesan
         </label>
         <textarea
@@ -52,17 +52,17 @@ export function ContactForm() {
           name="message"
           required
           rows={6}
-          className="input-base"
+          className="isian !h-auto py-3"
         />
       </div>
-      <div className="flex items-center gap-3">
-        <button type="submit" className="btn-primary">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <button type="submit" className="tombol-utama">
           Kirim lewat email
         </button>
         {opened && (
-          <span className="text-sm text-black/70">
-            Aplikasi email Anda akan terbuka. Tidak terbuka? Kirim ke{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-navy hover:underline">
+          <span role="status" className="text-[15px] text-redup">
+            Aplikasi emailmu akan terbuka. Tidak terbuka? Kirim ke{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-navy underline underline-offset-4">
               {CONTACT_EMAIL}
             </a>
             .
