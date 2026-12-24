@@ -24,6 +24,9 @@ function restore() {
   if (existsSync(STASH) && readdirSync(STASH).length === 0) rmSync(STASH, { recursive: true });
 }
 
+const merge = spawnSync('node', ['scripts/merge-categories.mjs'], { stdio: 'inherit' });
+if (merge.status !== 0) process.exit(merge.status ?? 1);
+
 restore();
 mkdirSync(STASH, { recursive: true });
 for (const [orig, stashed] of MOVES) {

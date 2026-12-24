@@ -14,6 +14,7 @@
     "db:backup": "node scripts/backup-d1-to-sqlite.mjs",
     "db:push-d1": "node scripts/sync-sqlite-to-d1.mjs",
     "db:pull-vps": "ssh onchain-vps 'rm -f /tmp/foodmo-snap.db && sqlite3 ~/foodmo/prisma/foodmo.db \".backup /tmp/foodmo-snap.db\" && gzip -c /tmp/foodmo-snap.db && rm -f /tmp/foodmo-snap.db' | gunzip > prisma/foodmo.db.tmp && mv prisma/foodmo.db.tmp prisma/foodmo.db",
+    "db:merge-categories": "node scripts/merge-categories.mjs",
     "build:static": "prisma generate && node scripts/build-static.mjs",
     "deploy:static": "node scripts/deploy-static.mjs"
   },

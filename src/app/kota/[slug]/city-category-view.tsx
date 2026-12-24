@@ -15,6 +15,7 @@ import {
 } from '@/lib/queries';
 import {
   DEFAULT_PAGE_SIZE,
+  HOURS_IN_TITLE_CATEGORIES,
   THIN_CONTENT_THRESHOLDS,
 } from '@/lib/constants';
 import { provinsiKota } from '@/lib/provinsi';
@@ -36,10 +37,20 @@ export async function cityCategoryMetadata(
     return buildMetadata({ title: 'Halaman tidak ditemukan', noindex: true });
   }
 
-  const [count, top] = await Promise.all([
+  const [count, withHours, top] = await Promise.all([
     prisma.listing.count({
       where: { status: 'published', cityId: city.id, categoryId: category.id },
     }),
+    HOURS_IN_TITLE_CATEGORIES.has(category.slug)
+      ? prisma.listing.count({
+          where: {
+            status: 'published',
+            cityId: city.id,
+            categoryId: category.id,
+            openingHours: { contains: ':' },
+          },
+        })
+      : Promise.resolve(0),
     prisma.listing.findMany({
       where: { status: 'published', cityId: city.id, categoryId: category.id },
       orderBy: [{ isFeatured: 'desc' }, { rating: 'desc' }, { createdAt: 'desc' }],
@@ -53,7 +64,8 @@ export async function cityCategoryMetadata(
   const sampleNames = top.map((t) => t.name).join(', ');
   const thin = count < THIN_CONTENT_THRESHOLDS.cityCategoryMinListings;
 
-  const title = `${catName} di ${city.name}: ${countText} Tempat`;
+  const hoursText = withHours > 0 && withHours >= count / 2 ? ', Alamat & Jam Buka' : '';
+  const title = `${catName} di ${city.name}: ${countText} Tempat${hoursText}`;
   const description = sampleNames
     ? `Daftar ${countText} tempat ${catName.toLowerCase()} di ${city.name} lengkap dengan alamat dan info kontak, termasuk ${sampleNames}.`
     : `Daftar ${countText} tempat ${catName.toLowerCase()} di ${city.name} lengkap dengan alamat dan info kontak.`;

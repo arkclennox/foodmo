@@ -13,7 +13,7 @@ import {
   listFacilities,
   listListings,
 } from '@/lib/queries';
-import { DEFAULT_PAGE_SIZE, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
+import { DEFAULT_PAGE_SIZE, HOURS_IN_TITLE_CATEGORIES, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
 import { toCardData } from '@/lib/listing-index';
 import { buildMetadata } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
@@ -31,7 +31,11 @@ export async function categoryMetadata(slug: string, page = 1): Promise<Metadata
   if (!category) return buildMetadata({ title: 'Kategori tidak ditemukan', noindex: true });
   const thin = category._count.listings < THIN_CONTENT_THRESHOLDS.categoryMinListings;
   const count = category._count.listings.toLocaleString('id-ID');
-  const title = category.metaTitle || `Daftar ${count} ${titleCase(category.name)} di Indonesia`;
+  const title =
+    category.metaTitle ||
+    (HOURS_IN_TITLE_CATEGORIES.has(category.slug)
+      ? `${titleCase(category.name)} di Indonesia: ${count} Tempat, Alamat & Jam Buka`
+      : `Daftar ${count} ${titleCase(category.name)} di Indonesia`);
   const description =
     category.metaDescription ||
     category.description ||

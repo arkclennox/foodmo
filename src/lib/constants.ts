@@ -22,6 +22,10 @@ export const THIN_CONTENT_THRESHOLDS = {
   cityCategoryMinListings: 3,
 };
 
+// Categories whose page titles say "Bakso di Kediri: 78 Tempat, Alamat & Jam
+// Buka". Only used when at least half of the listed places have opening hours.
+export const HOURS_IN_TITLE_CATEGORIES = new Set(['bakso']);
+
 export const FACILITY_OPTIONS = [
   'WiFi',
   'Parkir',

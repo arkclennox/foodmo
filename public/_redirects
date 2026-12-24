@@ -1,1 +1,5 @@
 /blog/6-bakso-enak-di-semarang-yang-banyak-dicari /blog/6-bakso-enak-di-semarang-yang-layak-masuk-daftar-coba 301
+/kategori/restoran-bakso /kategori/bakso 301
+/kategori/restoran-bakso/halaman/:page /kategori/bakso/halaman/:page 301
+/kota/:kota/restoran-bakso /kota/:kota/bakso 301
+/kota/:kota/restoran-bakso/halaman/:page /kota/:kota/bakso/halaman/:page 301
