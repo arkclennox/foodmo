@@ -243,12 +243,28 @@ export default async function HomePage() {
               prefetch={false}
               key={k.facility}
               href={kebutuhanHref(k.facility)}
-              className="group block border-b border-garis py-5"
+              className="group flex gap-4 border-b border-garis pb-6 pt-[22px]"
             >
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="mt-0.5 flex-none text-aksen"
+              >
+                <path d={k.ikon} />
+              </svg>
+              <span className="min-w-0">
               <span className="block font-judul text-[26px] font-semibold leading-tight transition-colors group-hover:text-aksen">
                 {k.label}
               </span>
               <span className="mt-0.5 block text-[15px] text-redup">{k.teks}</span>
+              </span>
             </Link>
           ))}
         </div>

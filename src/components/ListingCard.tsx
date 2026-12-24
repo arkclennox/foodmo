@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { PRICE_RANGE_LABEL } from '@/lib/constants';
+import { SaklarPeta } from './SaklarPeta';
 
 export type ListingCardData = {
   id: string;
@@ -20,26 +21,24 @@ export type ListingCardData = {
 };
 
 /**
- * `ringkas` is the tighter version for the directory: two cards fit side by
- * side on a phone, and the excerpt only shows from the `sm` width up.
+ * `ringkas` is the tighter version beside the directory's map: two cards fit
+ * side by side on a phone, and "Peta" moves that big map instead of the card.
  */
 export function ListingCard({
   listing,
   priority = false,
   ringkas = false,
-  tanpaKutipan = false,
   aktif = false,
   onPeta,
 }: {
   listing: ListingCardData;
   priority?: boolean;
   ringkas?: boolean;
-  tanpaKutipan?: boolean;
   /** Marks the card whose location is on the map. */
   aktif?: boolean;
   onPeta?: () => void;
 }) {
-  const excerpt = tanpaKutipan ? null : listing.shortDescription || listing.description;
+  const excerpt = ringkas ? null : listing.shortDescription || listing.description;
   const place = [listing.category?.name, listing.city?.name].filter(Boolean).join(', ');
   const price = listing.priceRange
     ? (PRICE_RANGE_LABEL[listing.priceRange] ?? listing.priceRange)
@@ -65,7 +64,7 @@ export function ListingCard({
               aria-hidden="true"
               className={`absolute inset-0 flex items-end font-judul font-semibold leading-none text-redup ${
                 ringkas ? 'p-3 text-[22px] sm:p-4 sm:text-[28px]' : 'p-4 text-[32px]'
-              } ${onPeta && listing.coords ? 'pb-16 sm:pb-16' : ''}`}
+              } ${listing.coords ? 'pb-16 sm:pb-16' : ''}`}
             >
               <span className={ringkas ? 'line-clamp-2' : 'line-clamp-4'}>{listing.name}</span>
             </span>
@@ -97,9 +96,7 @@ export function ListingCard({
         </div>
         {excerpt && (
           <p
-            className={`mt-0.5 text-[15px] text-redup ${
-              ringkas ? 'hidden sm:line-clamp-2' : 'line-clamp-2'
-            }`}
+            className="mt-0.5 line-clamp-2 text-[15px] text-redup"
           >
             {excerpt}
           </p>
@@ -115,17 +112,21 @@ export function ListingCard({
           </p>
         )}
       </Link>
-      {onPeta && listing.coords && (
+      {listing.coords && (
         // Outside the link: a button may not sit inside an <a>.
         <div className={`pointer-events-none absolute inset-x-0 top-0 ${ratio}`}>
-          <button
-            type="button"
-            onClick={onPeta}
-            aria-label={`Lihat ${listing.name} di peta`}
-            className="pointer-events-auto absolute bottom-2.5 right-2.5 h-11 bg-white px-3.5 text-sm font-medium transition-colors hover:text-aksen"
-          >
-            Peta
-          </button>
+          {onPeta ? (
+            <button
+              type="button"
+              onClick={onPeta}
+              aria-label={`Lihat ${listing.name} di peta`}
+              className="pointer-events-auto absolute bottom-2.5 right-2.5 h-11 bg-white px-3.5 text-sm font-medium transition-colors hover:text-aksen"
+            >
+              Peta
+            </button>
+          ) : (
+            <SaklarPeta nama={listing.name} coords={listing.coords} />
+          )}
         </div>
       )}
     </article>

@@ -25,7 +25,7 @@ export function FotoPeta({
         <Image src={foto} alt={nama} fill sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" loading="lazy" />
       )}
       {coords && (
-        <div role="group" aria-label="Tampilan" className="absolute left-4 top-4 flex bg-white p-1">
+        <div role="group" aria-label="Tampilan" className="absolute bottom-4 left-4 flex bg-white p-1">
           <button type="button" aria-pressed={!peta} onClick={() => setPeta(false)} className={tombol(!peta)}>
             Foto
           </button>

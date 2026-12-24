@@ -11,6 +11,7 @@ import { PetaTempat, googleMapsHref } from '@/components/PetaTempat';
 import { findListingBySlug, listRelatedListings } from '@/lib/queries';
 import { PRICE_RANGE_LABEL, THIN_CONTENT_THRESHOLDS } from '@/lib/constants';
 import { jamPerHari, parseOpeningHours, summarizeHours } from '@/lib/opening-hours';
+import { toCardData } from '@/lib/listing-index';
 import { nomorWhatsapp } from '@/lib/whatsapp';
 import { buildMetadata, siteUrl, cleanListingTitle } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
@@ -115,7 +116,7 @@ export default async function ListingDetailPage({
   const hasCityCategoryHub =
     Boolean(listing.city && listing.category) &&
     cityCategoryCount >= THIN_CONTENT_THRESHOLDS.cityCategoryMinListings;
-  const relatedItems = related.items.filter((i) => i.id !== listing.id).slice(0, 3);
+  const relatedItems = related.items.filter((i) => i.id !== listing.id).slice(0, 3).map(toCardData);
 
   const breadcrumbs = breadcrumbSchema([
     { name: 'Beranda', url: '/' },

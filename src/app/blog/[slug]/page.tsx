@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { ArticleCard, formatDate } from '@/components/ArticleCard';
+import { toCardData } from '@/lib/listing-index';
 import { ListingCard } from '@/components/ListingCard';
 import { TULISAN } from '@/components/Tulisan';
 import { daftarIsi } from '@/lib/daftar-isi';
@@ -183,7 +184,7 @@ export default async function ArticleDetailPage({
         <section className="wadah pt-bagian">
           <h2 className="judul-2 mb-7">Tempat yang dibahas</h2>
           <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {article.relatedListings.map((l) => (
+            {article.relatedListings.map(toCardData).map((l) => (
               <ListingCard key={l.id} listing={l} />
             ))}
           </div>

@@ -78,12 +78,12 @@ export default async function KategoriIndexPage() {
         </div>
       </div>
 
-      <section className="mt-bagian bg-navy text-white">
-        <form action="/tempat-makan" method="get" className="wadah py-[clamp(56px,7vw,104px)]">
+      <section className="wadah pt-bagian">
+        <form action="/tempat-makan" method="get" className="bg-navy px-[clamp(24px,5vw,72px)] py-[clamp(32px,6vw,88px)] text-white">
           <h2 className="sr-only">Cari kategori di kotamu</h2>
-          <div className="flex flex-wrap items-baseline gap-x-[0.25em] gap-y-2 font-judul text-[clamp(40px,7vw,96px)] font-semibold leading-[1.15] tracking-[-0.015em]">
+          <div className="flex flex-wrap items-baseline gap-x-[0.25em] gap-y-2 font-judul text-[clamp(40px,7.56vw,106px)] font-semibold leading-[1.15] tracking-[-0.015em]">
             <span>Cari</span>
-            <select name="category" aria-label="Kategori" defaultValue="restoran" className={PILIH}>
+            <select name="category" aria-label="Kategori" defaultValue="bakso" className={PILIH}>
               {categories.map((c) => (
                 <option key={c.slug} value={c.slug} className="font-sans text-base">
                   {titleCase(c.name)}

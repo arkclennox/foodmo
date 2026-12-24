@@ -29,7 +29,7 @@ export async function DirectoryPageView({ page = 1 }: { page?: number }) {
   ]);
 
   return (
-    <div className="wadah pb-24 pt-5">
+    <div className="wadah pt-5">
       <Breadcrumb items={[{ label: 'Beranda', href: '/' }, { label: 'Jelajah' }]} />
       <Directory
         options={{

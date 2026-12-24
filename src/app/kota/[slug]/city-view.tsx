@@ -5,7 +5,6 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { Directory } from '@/components/Directory';
 import { DaftarPeringkat } from '@/components/DaftarPeringkat';
 import { KepalaHalaman } from '@/components/KepalaHalaman';
-import { TautanChip } from '@/components/TautanChip';
 import { prisma } from '@/lib/db';
 import {
   listCategories,
@@ -129,15 +128,28 @@ export async function CityPageView({ slug, page = 1 }: { slug: string; page?: nu
         </p>
       </KepalaHalaman>
       {popularCategories.length > 0 && (
-        <section className="mb-12">
-          <h2 className="mb-3.5 !font-sans font-medium">Kategori populer di {city.name}</h2>
-          <TautanChip
-            items={popularCategories.map((c) => ({
-              href: `/kota/${slug}/${c.slug}`,
-              label: titleCase(c.name),
-              count: c.count,
-            }))}
-          />
+        <section className="mb-12 border-b border-garis">
+          <h2 className="sr-only">Kategori populer di {city.name}</h2>
+          <div className="-mx-5 flex gap-x-[26px] overflow-x-auto px-5 [scrollbar-width:none]">
+            <Link
+              prefetch={false}
+              href={`/kota/${slug}`}
+              aria-current="page"
+              className="flex h-[46px] flex-none items-center border-b-2 border-aksen font-medium"
+            >
+              Semua
+            </Link>
+            {popularCategories.map((c) => (
+              <Link
+                prefetch={false}
+                key={c.slug}
+                href={`/kota/${slug}/${c.slug}`}
+                className="flex h-[46px] flex-none items-center border-b-2 border-transparent font-medium text-redup transition-colors hover:text-navy"
+              >
+                {titleCase(c.name)}
+              </Link>
+            ))}
+          </div>
         </section>
       )}
       {showTopList && (

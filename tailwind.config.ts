@@ -38,7 +38,8 @@ const config: Config = {
         judul2: ['clamp(37px, 3.84vw, 53px)', { lineHeight: '1.01', letterSpacing: '-0.008em' }],
         judul3: ['28px', { lineHeight: '1.25', letterSpacing: '-0.008em' }],
       },
-      maxWidth: { wadah: '1312px' },
+      // 1312px of content plus the 20px gutters: Tailwind counts padding in the width.
+      maxWidth: { wadah: '1352px' },
       spacing: { bagian: 'clamp(72px, 8vw, 120px)' },
     },
   },

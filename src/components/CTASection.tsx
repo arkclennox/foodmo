@@ -8,7 +8,7 @@ const BIAYA = [
 
 export function CTASection() {
   return (
-    <section className="wadah py-bagian">
+    <section className="wadah pt-bagian">
       <div className="grid gap-x-[72px] gap-y-12 bg-navy p-[clamp(28px,5vw,72px)] text-white lg:grid-cols-[1.4fr,1fr]">
         <div className="flex flex-col gap-6">
           <h2 className="judul-1 !text-[clamp(47px,5.04vw,72px)]">Punya tempat makan? Daftarkan gratis.</h2>

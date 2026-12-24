@@ -380,8 +380,10 @@ export function DirectoryLayout({
             </div>
           )}
           <div
-            className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 ${
-              peta ? '' : 'md:grid-cols-3 xl:grid-cols-4'
+            className={`grid ${
+              peta
+                ? 'grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10'
+                : `gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 ${options.fixed?.category ? '' : 'xl:grid-cols-4'}`
             }`}
           >
             {items.map((l, i) => (
@@ -389,10 +391,9 @@ export function DirectoryLayout({
                 key={l.id}
                 listing={l}
                 priority={i === 0}
-                ringkas
-                tanpaKutipan={peta}
+                ringkas={peta}
                 aktif={peta && l.id === terpilih?.id}
-                onPeta={() => lihatPeta(l.id)}
+                onPeta={peta ? () => lihatPeta(l.id) : undefined}
               />
             ))}
           </div>

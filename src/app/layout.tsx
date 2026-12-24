@@ -56,7 +56,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
       </head>
-      <body className="min-h-screen bg-white font-sans text-navy antialiased">
+      <body className="min-h-screen bg-white font-sans text-navy">
         <div className="flex min-h-screen flex-col">
           <Header />
           <main className="flex-1">{children}</main>
