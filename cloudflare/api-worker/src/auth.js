@@ -70,3 +70,14 @@ export async function authenticateApiKey(request, env, requiredPermission) {
 
   return { ok: true, apiKeyId: record.id, permissions };
 }
+
+/** Drafts and archived items are only for callers with an active API key. */
+export async function checkStatusAccess(request, env, status) {
+  if (!status || status === 'published') return { ok: true };
+  return authenticateApiKey(request, env, null);
+}
+
+/** Whether this caller may read a listing or article. Published ones are public. */
+export async function canRead(request, env, item) {
+  return (await checkStatusAccess(request, env, item.status || 'draft')).ok;
+}

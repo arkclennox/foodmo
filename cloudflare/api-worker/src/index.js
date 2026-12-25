@@ -7,7 +7,7 @@
  *               /api/external/listings, /api/external/articles, /api/external/upload
  *   - MCP:      POST /mcp (Streamable HTTP JSON-RPC 2.0)
  */
-import { authenticateApiKey } from './auth.js';
+import { authenticateApiKey, canRead, checkStatusAccess } from './auth.js';
 import {
   ApiError,
   createArticle,
@@ -111,10 +111,14 @@ export default {
 
       if (method === 'GET' && path.startsWith('/api/listings/')) {
         const slug = decodeURIComponent(path.slice('/api/listings/'.length));
-        return ok(await getListing(env, slug));
+        const listing = await getListing(env, slug);
+        if (!(await canRead(request, env, listing))) return fail(404, 'NOT_FOUND', 'Listing tidak ditemukan');
+        return ok(listing);
       }
 
       if (method === 'GET' && path === '/api/articles') {
+        const auth = await checkStatusAccess(request, env, url.searchParams.get('status'));
+        if (!auth.ok) return fail(auth.status, auth.code, auth.message);
         return ok(
           await listArticles(env, {
             search: url.searchParams.get('search'),
@@ -128,7 +132,9 @@ export default {
 
       if (method === 'GET' && path.startsWith('/api/articles/')) {
         const slug = decodeURIComponent(path.slice('/api/articles/'.length));
-        return ok(await getArticle(env, slug));
+        const article = await getArticle(env, slug);
+        if (!(await canRead(request, env, article))) return fail(404, 'NOT_FOUND', 'Artikel tidak ditemukan');
+        return ok(article);
       }
 
       if (method === 'GET' && path === '/api/reviews') {

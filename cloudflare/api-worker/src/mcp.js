@@ -2,7 +2,7 @@
  * Remote MCP Server over Streamable HTTP (JSON-RPC 2.0 at POST /mcp).
  * Compatible with Hermes, Claude Desktop, Cursor, Antigravity, OpenCode, etc.
  */
-import { authenticateApiKey } from './auth.js';
+import { authenticateApiKey, canRead, checkStatusAccess } from './auth.js';
 import {
   ApiError,
   createArticle,
@@ -202,14 +202,26 @@ async function runTool(name, args, request, env) {
       return listCities(env, args);
     case 'list_categories':
       return listCategories(env, args);
-    case 'search_listings':
+    case 'search_listings': {
+      const auth = await checkStatusAccess(request, env, args.status);
+      if (!auth.ok) throw new ApiError(auth.status, auth.code, auth.message);
       return searchListings(env, args);
-    case 'get_listing':
-      return getListing(env, args.idOrSlug);
-    case 'list_articles':
+    }
+    case 'get_listing': {
+      const item = await getListing(env, args.idOrSlug);
+      if (!(await canRead(request, env, item))) throw new ApiError(404, 'NOT_FOUND', 'Listing tidak ditemukan');
+      return item;
+    }
+    case 'list_articles': {
+      const auth = await checkStatusAccess(request, env, args.status);
+      if (!auth.ok) throw new ApiError(auth.status, auth.code, auth.message);
       return listArticles(env, args);
-    case 'get_article':
-      return getArticle(env, args.idOrSlug);
+    }
+    case 'get_article': {
+      const item = await getArticle(env, args.idOrSlug);
+      if (!(await canRead(request, env, item))) throw new ApiError(404, 'NOT_FOUND', 'Artikel tidak ditemukan');
+      return item;
+    }
     case 'create_listing': {
       const auth = await authenticateApiKey(request, env, 'listings:create');
       if (!auth.ok) throw new ApiError(auth.status, auth.code, auth.message);
