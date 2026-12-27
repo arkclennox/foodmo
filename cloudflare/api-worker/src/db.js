@@ -1,16 +1,18 @@
 /**
- * D1-compatible adapter over HTTPS/HTTP to onchain-vps SQLite master DB.
- * When VPS_DB_URL + VPS_DB_SECRET are configured, all Worker DB calls hit
- * onchain-vps (0 D1 quota usage); otherwise falls back to native env.DB (D1).
+ * D1-compatible adapter to the onchain-vps SQLite master DB.
+ * Calls go through the DB_BRIDGE binding (Workers VPC over a Cloudflare
+ * Tunnel), so the bridge has no public address and traffic is encrypted.
+ * Without the binding or VPS_DB_SECRET it falls back to native env.DB (D1).
  */
 
+const BRIDGE_URL = 'http://127.0.0.1:8787/sql';
+
 export function resolveDb(env) {
-  const url = (env.VPS_DB_URL || '').trim();
   const secret = (env.VPS_DB_SECRET || '').trim();
-  if (!url || !secret) return env.DB;
+  if (!env.DB_BRIDGE || !secret) return env.DB;
 
   async function exec(sql, params, mode) {
-    const res = await fetch(url, {
+    const res = await env.DB_BRIDGE.fetch(BRIDGE_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

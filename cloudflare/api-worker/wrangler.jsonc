@@ -17,6 +17,13 @@
       "database_id": "d64c70a1-a754-4952-be68-0119b66ae087"
     }
   ],
+  "vpc_services": [
+    {
+      "binding": "DB_BRIDGE",
+      "service_id": "01a2b5a8-f4c7-7332-9365-440d9598a47a",
+      "remote": true
+    }
+  ],
   "r2_buckets": [
     {
       "binding": "IMAGES",

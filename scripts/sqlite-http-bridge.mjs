@@ -12,7 +12,9 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
-const PORT = Number(process.env.BRIDGE_PORT || 80);
+// Only reachable from this machine. The Worker comes in through the Cloudflare Tunnel.
+const HOST = process.env.BRIDGE_HOST || '127.0.0.1';
+const PORT = Number(process.env.BRIDGE_PORT || 8787);
 const DB_PATH = process.env.SQLITE_DB_PATH || '/home/ubuntu/foodmo/prisma/foodmo.db';
 const SECRET = (process.env.VPS_DB_SECRET || '').trim();
 
@@ -102,6 +104,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Foodmo SQLite bridge listening on 0.0.0.0:${PORT} -> ${DB_PATH}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Foodmo SQLite bridge listening on ${HOST}:${PORT} -> ${DB_PATH}`);
 });
