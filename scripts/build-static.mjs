@@ -6,6 +6,9 @@
  * (they need a server), so they are moved aside for the duration of the build
  * and always put back afterwards. If a previous run was interrupted, the
  * leftovers in .static-stash are restored first.
+ *
+ * The same goes for .next: on the VPS it holds the build the admin server runs
+ * from, and a static build in its place leaves the admin without its pages.
  */
 import { existsSync, mkdirSync, renameSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -16,8 +19,13 @@ const MOVES = [
   ['src/app/api', `${STASH}/api`],
   ['src/middleware.ts', `${STASH}/middleware.ts`],
 ];
+const SERVER_BUILD = `${STASH}/next`;
 
 function restore() {
+  if (existsSync(SERVER_BUILD)) {
+    rmSync('.next', { recursive: true, force: true });
+    renameSync(SERVER_BUILD, '.next');
+  }
   for (const [orig, stashed] of MOVES) {
     if (existsSync(stashed) && !existsSync(orig)) renameSync(stashed, orig);
   }
@@ -32,6 +40,7 @@ mkdirSync(STASH, { recursive: true });
 for (const [orig, stashed] of MOVES) {
   if (existsSync(orig)) renameSync(orig, stashed);
 }
+if (existsSync('.next/server/app/admin')) renameSync('.next', SERVER_BUILD);
 
 let status = 1;
 try {
