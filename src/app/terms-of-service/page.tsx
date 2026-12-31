@@ -12,7 +12,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function TermsPage() {
   return (
-    <HalamanTeks crumb="Syarat & Ketentuan" title="Syarat & Ketentuan" updated="24 Desember 2026">
+    <HalamanTeks crumb="Syarat & Ketentuan" title="Syarat & Ketentuan" updated="1 Januari 2027">
       <p>
         Dengan mengakses atau menggunakan website{' '}
         <a href="https://www.foodmo.id">www.foodmo.id</a> (&quot;Situs&quot;), Anda setuju terikat
@@ -91,8 +91,7 @@ export default function TermsPage() {
 
       <h2>7. Iklan & Tautan Pihak Ketiga</h2>
       <p>
-        Situs dapat menampilkan iklan dari Adsterra dan/atau mitra lain, serta tautan
-        ke situs pihak ketiga (sosial media, layanan pesan, peta). Kami tidak bertanggung
+        Situs dapat menampilkan iklan dari mitra iklan, serta tautan ke situs pihak ketiga (sosial media, layanan pesan, peta). Kami tidak bertanggung
         jawab atas konten, kebijakan privasi, atau praktik pihak ketiga.
       </p>
 

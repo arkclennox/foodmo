@@ -12,7 +12,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function DisclaimerPage() {
   return (
-    <HalamanTeks crumb="Disclaimer" title="Disclaimer" updated="16 Mei 2026">
+    <HalamanTeks crumb="Disclaimer" title="Disclaimer" updated="1 Januari 2027">
       <p>
         Halaman ini menjelaskan batasan tanggung jawab <strong>FoodMo</strong> dan posisi
         kami terkait konten, kerja sama, serta iklan yang ditampilkan di Situs.
@@ -65,8 +65,7 @@ export default function DisclaimerPage() {
 
       <h2>5. Iklan & Transparansi</h2>
       <p>
-        FoodMo menampilkan iklan dari jaringan iklan <strong>Adsterra</strong> dan/atau mitra
-        iklan lain. Iklan-iklan tersebut:
+        FoodMo dapat menampilkan iklan dari mitra iklan. Iklan-iklan tersebut:
       </p>
       <ul>
         <li>Ditampilkan secara terpisah dari konten editorial dan diberi label &quot;Iklan&quot;.</li>

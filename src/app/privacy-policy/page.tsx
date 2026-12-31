@@ -6,13 +6,13 @@ import { buildMetadata } from '@/lib/seo';
 export const metadata: Metadata = buildMetadata({
   title: 'Kebijakan Privasi',
   description:
-    'Kebijakan privasi FoodMo: data yang kami kumpulkan, cookies, pihak ketiga (Google Analytics, Adsterra), dan hak Anda atas data pribadi.',
+    'Kebijakan privasi FoodMo: data yang kami kumpulkan, cookies, pihak ketiga (Google Analytics, Google Maps), dan hak Anda atas data pribadi.',
   path: '/privacy-policy',
 });
 
 export default function PrivacyPage() {
   return (
-    <HalamanTeks crumb="Kebijakan Privasi" title="Kebijakan Privasi" updated="24 Desember 2026">
+    <HalamanTeks crumb="Kebijakan Privasi" title="Kebijakan Privasi" updated="1 Januari 2027">
       <p>
         Kebijakan ini menjelaskan bagaimana <strong>FoodMo</strong> (selanjutnya
         &quot;kami&quot;) mengumpulkan, menggunakan, menyimpan, dan melindungi data pengunjung
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         <li>Menjalankan dan menjaga keamanan Situs.</li>
         <li>Menjawab pertanyaan, permintaan kerja sama, dan permintaan koreksi data.</li>
         <li>Mengukur traffic, memahami perilaku pembaca, dan memperbaiki konten.</li>
-        <li>Menampilkan iklan melalui jaringan iklan Adsterra.</li>
+        <li>Menampilkan iklan, jika sedang ada iklan di Situs.</li>
         <li>Memenuhi kewajiban hukum yang berlaku di Indonesia.</li>
       </ul>
 
@@ -77,19 +77,6 @@ export default function PrivacyPage() {
             rel="noreferrer noopener"
           >
             kebijakan privasi Google
-          </a>
-          .
-        </li>
-        <li>
-          <strong>Adsterra</strong> — menampilkan iklan. Adsterra dan mitra pengiklannya dapat
-          menggunakan cookies dan teknologi serupa untuk menayangkan serta mengukur iklan,
-          termasuk berdasarkan kunjungan Anda ke situs lain. Lihat{' '}
-          <a
-            href="https://adsterra.com/privacy-policy/"
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            kebijakan privasi Adsterra
           </a>
           .
         </li>
