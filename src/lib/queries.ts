@@ -1,5 +1,6 @@
 import { prisma } from './db';
 import { parseJsonArray } from './json-fields';
+import type { TempatArtikel } from './peta-artikel';
 import { unstable_cache } from 'next/cache';
 
 // Cache windows. Detail pages are long-lived and refreshed on demand from
@@ -273,6 +274,22 @@ export async function findArticleBySlug(slug: string, includeDrafts = false) {
     return findArticleBySlugUncached(slug, true);
   }
   return cachedFindArticleBySlug(slug);
+}
+
+/** Name, address and position of the given places, for the maps inside an article. */
+export async function listTempatPeta(slugs: string[]): Promise<TempatArtikel[]> {
+  if (!slugs.length) return [];
+  const rows = await prisma.listing.findMany({
+    where: { slug: { in: slugs }, status: 'published' },
+    select: { slug: true, name: true, address: true, latitude: true, longitude: true, googleMapsUrl: true },
+  });
+  return rows.map((l) => ({
+    slug: l.slug,
+    nama: l.name,
+    alamat: l.address,
+    coords: l.latitude != null && l.longitude != null ? [l.latitude, l.longitude] : null,
+    mapsUrl: l.googleMapsUrl,
+  }));
 }
 
 export const listCategories = unstable_cache(

@@ -10,7 +10,8 @@ import { TULISAN } from '@/components/Tulisan';
 import { daftarIsi } from '@/lib/daftar-isi';
 import { buildMetadata, siteUrl } from '@/lib/seo';
 import { breadcrumbSchema, jsonLdScript } from '@/lib/schema';
-import { findArticleBySlug, listArticles } from '@/lib/queries';
+import { sisipkanPeta, slugTempat } from '@/lib/peta-artikel';
+import { findArticleBySlug, listArticles, listTempatPeta } from '@/lib/queries';
 import { prisma } from '@/lib/db';
 import { AdsterraBanner } from '@/components/AdsterraBanner';
 import { AdsterraNative } from '@/components/AdsterraNative';
@@ -67,15 +68,17 @@ export default async function ArticleDetailPage({
   const article = await findArticleBySlug(slug);
   if (!article) notFound();
 
-  const [related, latest] = await Promise.all([
+  const [related, latest, tempat] = await Promise.all([
     listArticles({ categorySlug: article.category?.slug, limit: 4 }),
     listArticles({ limit: 4 }),
+    listTempatPeta(slugTempat(article.contentHtml)),
   ]);
   // Same category first, then the newest ones until there are three.
   const relatedItems = [...related.items, ...latest.items]
     .filter((a, i, all) => a.id !== article.id && all.findIndex((b) => b.id === a.id) === i)
     .slice(0, 3);
   const { html, isi } = daftarIsi(article.contentHtml);
+  const denganPeta = sisipkanPeta(article.slug, html, tempat);
 
   const isOrgAuthor =
     !article.authorName || /^(tim\s+)?foodmo$/i.test(article.authorName.trim());
@@ -158,7 +161,7 @@ export default async function ArticleDetailPage({
             <div
               className={`${TULISAN} text-lg leading-[1.7] prose-h2:text-[clamp(32px,3.07vw,43px)] md:text-[19px]`}
               // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: denganPeta }}
             />
             <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-garis pt-5 text-[15px]">
               <p className="flex flex-wrap gap-x-3 text-redup">
