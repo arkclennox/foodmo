@@ -35,3 +35,8 @@ prisma/foodmo.db-*
 /out
 /.static-stash
 /.wrangler
+
+# Working notes and data, kept on this computer only (this repo is public)
+/foodmo.id-audit/
+/seo/
+/guide.md
